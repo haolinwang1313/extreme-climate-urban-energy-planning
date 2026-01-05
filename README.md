@@ -37,3 +37,5 @@ parquet 读写：`pyarrow` 或 `fastparquet`
 
 出于仓库体积考虑，`.parquet` 文件默认被 `.gitignore` 忽略。
 如需复现，请确保相关数据已放在 `Data/` 目录的既定路径下。
+
+本项目尚未完成，需要对可视化部分的ipynb文件更新从而撰写文章
