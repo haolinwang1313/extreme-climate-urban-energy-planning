@@ -1,0 +1,19 @@
+{
+  "window_months": [
+    11,
+    12,
+    1,
+    2
+  ],
+  "num_nodes": 100,
+  "num_nodes_margin_gt_0": 0,
+  "max_margin_kW": -2.792304575408936,
+  "p50_margin_kW": -4004.037140624998,
+  "p90_margin_kW": -382.7005446289055,
+  "p99_margin_kW": -3.0206339718365465,
+  "system_peak_window_load_kW": 3277878.75,
+  "system_peak_window_time": "2017-01-19 06:00:00",
+  "system_heating_share_mean": 0.7455527186393738,
+  "system_heating_share_p90": 0.956776249408722,
+  "system_heating_share_p99": 0.9837619161605835
+}

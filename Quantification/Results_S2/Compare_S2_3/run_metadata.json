@@ -1,0 +1,32 @@
+{
+  "run_time": "2025-12-15T23:24:01.843059",
+  "git_commit": "unknown",
+  "inputs": {
+    "ens_hourly_heatwave": {
+      "path": "/home/dogtoree/Paper06Base/Quantification/Results_S2/ens_hourly_heatwave_2013.parquet",
+      "mtime": "2025-12-15T23:23:54.316678"
+    },
+    "ens_hourly_coldspell": {
+      "path": "/home/dogtoree/Paper06Base/Quantification/Results_S2/ens_hourly_coldspell_2018.parquet",
+      "mtime": "2025-12-15T23:23:54.524680"
+    },
+    "summary_heatwave": {
+      "path": "/home/dogtoree/Paper06Base/Quantification/Results_S2/ens_summary_heatwave_2013.csv",
+      "mtime": "2025-12-15T23:23:54.356678"
+    },
+    "summary_coldspell": {
+      "path": "/home/dogtoree/Paper06Base/Quantification/Results_S2/ens_summary_coldspell_2018.csv",
+      "mtime": "2025-12-15T23:23:54.552680"
+    }
+  },
+  "outputs": {
+    "tables": {
+      "scenario_level_comparison": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/tables/scenario_level_comparison.csv",
+      "temporal_concentration": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/tables/temporal_concentration.csv",
+      "spatial_concentration": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/tables/spatial_concentration.csv",
+      "top_nodes_comparison_top20": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/tables/top_nodes_comparison_top20.csv",
+      "top_hours_comparison_top20": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/tables/top_hours_comparison_top20.csv"
+    },
+    "key_metrics_json": "/home/dogtoree/Paper06Base/Quantification/Results_S2/Compare_S2_3/s2_3_key_metrics.json"
+  }
+}

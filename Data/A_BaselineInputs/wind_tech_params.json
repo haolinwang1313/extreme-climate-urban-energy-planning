@@ -1,0 +1,24 @@
+{
+  "notes": "Onshore wind parameters; availability for info only. Costs in CNY/kW.",
+  "availability": 0.97,
+  "v_cut_in": 3.0,
+  "v_rated": 11.0,
+  "v_cut_out": 25.0,
+  "scenarios": {
+    "low": {
+      "capex_yuan_per_kW": 9000,
+      "om_fix_yuan_per_kW_per_year": 200,
+      "lifetime_years": 25
+    },
+    "base": {
+      "capex_yuan_per_kW": 10000,
+      "om_fix_yuan_per_kW_per_year": 250,
+      "lifetime_years": 25
+    },
+    "high": {
+      "capex_yuan_per_kW": 11000,
+      "om_fix_yuan_per_kW_per_year": 300,
+      "lifetime_years": 25
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ENS_target_GWh": 4.105039527721829,
+  "ENS_achieved_GWh": 4.105034378578186,
+  "baseline_ENS_GWh": 9.236338937374114,
+  "total_cost_yuan": 146696237.12234497,
+  "total_dCap_kW": "183370.31",
+  "num_nodes_dCap_gt_0": 100,
+  "max_dCap_node": "k100_0005",
+  "max_dCap_value": 6522.671875,
+  "num_nodes_at_addmax": 0
+}

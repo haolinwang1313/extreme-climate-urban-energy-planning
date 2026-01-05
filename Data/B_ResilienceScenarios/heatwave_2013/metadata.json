@@ -1,0 +1,7 @@
+{
+  "hazard": "heatwave",
+  "year": 2013,
+  "description": "Extreme climate scenario input for resilience planning",
+  "source_data": "CDmet + CMFD precipitation",
+  "temporal_resolution": "1 day"
+}

@@ -1,0 +1,7 @@
+item,filepath,key_columns,notes
+ens_hourly_heatwave,/home/dogtoree/Paper06/Quantification/Results_S2/ens_hourly_heatwave_2013.parquet,"timestamp,node_id,ENS_kW",S2 ENS output
+ens_hourly_coldspell,/home/dogtoree/Paper06/Quantification/Results_S2/ens_hourly_coldspell_2018.parquet,"timestamp,node_id,ENS_kW",S2 ENS output
+event_factor_heatwave,/home/dogtoree/Paper06/Data/B_ResilienceScenarios/heatwave_2013/load_pv_factors.parquet,"date,cooling_factor",cooling_factor>1
+event_factor_coldspell,/home/dogtoree/Paper06/Data/B_ResilienceScenarios/coldspell_2018/load_pv_factors.parquet,"date,heating_factor",heating_factor>1
+nodes_vector,/home/dogtoree/Paper06/Data/A_BaselineInputs/planning_nodes.gpkg,"node_id,geometry",planning nodes geometry
+boundary,/home/dogtoree/Paper06/Data/A_BaselineInputs/xinwu_grid_250m.gpkg,geometry,study area boundary (dissolved)

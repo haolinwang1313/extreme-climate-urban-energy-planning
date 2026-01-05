@@ -1,0 +1,6 @@
+{
+  "description": "Static baseline input data for resilience optimization model",
+  "source": "UBEM outputs + PlanningNodes",
+  "temporal_resolution": "1 hour",
+  "node_count": 100
+}

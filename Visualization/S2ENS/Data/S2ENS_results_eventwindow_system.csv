@@ -1,0 +1,3 @@
+event_type,start_datetime,end_datetime,hours,ENS_total_GWh,ENS_peak_MWh_per_h,ENS_p95_MWh_per_h
+heatwave,2017-04-25,2017-10-15 23:00:00,4176,9.23633928175129,653.4353885337223,0.0
+coldspell,2017-01-01,2017-03-03 23:00:00,1488,0.0,0.0,0.0

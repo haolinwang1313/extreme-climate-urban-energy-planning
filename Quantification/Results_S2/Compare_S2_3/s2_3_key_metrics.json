@@ -1,0 +1,45 @@
+{
+  "severity": {
+    "heatwave_ENS_total_GWh": 9.23633928175129,
+    "coldspell_ENS_total_GWh": 0.0,
+    "heatwave_ENS_peak_kW": 19834.140625,
+    "coldspell_ENS_peak_kW": 0.0,
+    "heatwave_ENS_peak_time": "2017-08-15 14:00:00",
+    "coldspell_ENS_peak_time": "2017-01-01 00:00:00",
+    "heatwave_ENS_peak_node": "k100_0029",
+    "coldspell_ENS_peak_node": "k100_0017",
+    "ENS_total_ratio": NaN,
+    "ENS_total_diff_GWh": 9.23633928175129
+  },
+  "temporal_concentration": {
+    "heatwave_top1_share": 0.07074614396471428,
+    "heatwave_top10_share": 0.5730331793955193,
+    "heatwave_top100_share": 1.0000000000000002,
+    "heatwave_ENS_hours_positive": 66,
+    "coldspell_top1_share": NaN,
+    "coldspell_top10_share": NaN,
+    "coldspell_top100_share": NaN,
+    "coldspell_ENS_hours_positive": 0
+  },
+  "spatial_concentration": {
+    "heatwave_top1_node_share": 0.03048166451277417,
+    "heatwave_top5_node_share": 0.14537762760788295,
+    "heatwave_top10_node_share": 0.26621340307225955,
+    "heatwave_ENS_nodes_positive": 100,
+    "coldspell_top1_node_share": NaN,
+    "coldspell_top5_node_share": NaN,
+    "coldspell_top10_node_share": NaN,
+    "coldspell_ENS_nodes_positive": 0
+  },
+  "node_overlap": {
+    "top10_overlap_count": 3,
+    "top10_jaccard": 0.17647058823529413,
+    "top20_overlap_count": 7,
+    "top20_jaccard": 0.21212121212121213,
+    "spearman_node_ENS": NaN
+  },
+  "hour_overlap": {
+    "top10_hours_overlap_count": 0,
+    "top10_hours_jaccard": 0.0
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "files": {
+    "scenario_load_heatwave_2013.parquet": {
+      "path": "/home/dogtoree/Paper06Base/Data/C_HourlyClimate/scenario_load_heatwave_2013.parquet",
+      "exists": true,
+      "mtime": "2025-12-15T23:23:46.712609",
+      "size_bytes": 10609364
+    },
+    "xinwu_nodes_energy_hourly.parquet": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/xinwu_nodes_energy_hourly.parquet",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.386378",
+      "size_bytes": 10616420
+    },
+    "node_grid_connection.csv": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_grid_connection.csv",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.358378",
+      "size_bytes": 3588
+    },
+    "node_grid_limits.csv": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_grid_limits.csv",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.358378",
+      "size_bytes": 4368
+    },
+    "k100_node_pv_potential.csv": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/k100_node_pv_potential.csv",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.358378",
+      "size_bytes": 2836
+    },
+    "node_wind_potential.csv": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_wind_potential.csv",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.358378",
+      "size_bytes": 2811
+    },
+    "node_battery_limits.csv": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_battery_limits.csv",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.358378",
+      "size_bytes": 2981
+    },
+    "resilience_cost_settings.json": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/resilience_cost_settings.json",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.370378",
+      "size_bytes": 86
+    },
+    "pv_price_scenarios.json": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/pv_price_scenarios.json",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.370378",
+      "size_bytes": 705
+    },
+    "wind_tech_params.json": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/wind_tech_params.json",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.370378",
+      "size_bytes": 560
+    },
+    "storage_tech_params.json": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/storage_tech_params.json",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.370378",
+      "size_bytes": 1267
+    },
+    "price_settings.json": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/price_settings.json",
+      "exists": true,
+      "mtime": "2025-12-15T19:16:14.362378",
+      "size_bytes": 731
+    }
+  },
+  "field_mappings": {
+    "load": {
+      "P_total_s_kW": "load_kw"
+    },
+    "capacity": {
+      "P_grid_existing_kW": "Cap_grid_existing_kW",
+      "Cap_grid_add_max_MW": "Cap_grid_add_max_kW (if used)"
+    },
+    "potentials": {
+      "pv_potential_kwp": "PV_potential_kW",
+      "wind_cap_max_kW": "Wind_potential_kW",
+      "Cap_batP_max_MW": "ESS_power_max_kW",
+      "Cap_batE_max_MWh": "ESS_energy_max_kWh"
+    }
+  },
+  "unit_rules": {
+    "MW_to_kW": [
+      "Cap_grid_add_max_MW",
+      "Cap_batP_max_MW -> ESS_power_max_kW",
+      "Cap_batE_max_MWh -> ESS_energy_max_kWh"
+    ]
+  }
+}

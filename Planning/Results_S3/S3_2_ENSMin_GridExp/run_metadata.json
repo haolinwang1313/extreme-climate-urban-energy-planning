@@ -1,0 +1,29 @@
+{
+  "run_time": "2025-12-16T11:26:50.190225",
+  "git_commit": "unknown",
+  "inputs": {
+    "load": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_0_Inputs/data/s3_load_heatwave_2013.parquet",
+      "mtime": "2025-12-16T11:11:05.102065"
+    },
+    "caps": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_0_Inputs/data/s3_caps_and_limits.parquet",
+      "mtime": "2025-12-16T11:11:05.106065"
+    },
+    "baseline_summary": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_1_BaselineCheck/ens_summary_heatwave_baseline.csv",
+      "mtime": "2025-12-16T11:17:32.781918"
+    },
+    "baseline_hourly": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_1_BaselineCheck/ens_hourly_heatwave_baseline.parquet",
+      "mtime": "2025-12-16T11:17:32.773917"
+    }
+  },
+  "outputs": {
+    "ens_hourly_after": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_2_ENSMin_GridExp/ens_hourly_after.parquet",
+    "ens_summary_after": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_2_ENSMin_GridExp/ens_summary_after.csv",
+    "node_expansion": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_2_ENSMin_GridExp/node_expansion.csv",
+    "solution_summary": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_2_ENSMin_GridExp/solution_summary.json",
+    "summary_txt": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_2_ENSMin_GridExp/summary_s3_2.txt"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "run_time": "2025-12-16T15:04:55.294995",
+  "git_commit": "unknown",
+  "cost_scenario": "low",
+  "ENS_target_GWh": 0.9236339,
+  "inputs": {
+    "load": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_0_Inputs/data/s3_load_heatwave_2013.parquet",
+      "mtime": "2025-12-16T11:11:05.102065"
+    },
+    "caps": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_0_Inputs/data/s3_caps_and_limits.parquet",
+      "mtime": "2025-12-16T11:11:05.106065"
+    },
+    "potentials": {
+      "path": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_0_Inputs/data/s3_resource_potentials.parquet",
+      "mtime": "2025-12-16T11:11:05.106065"
+    },
+    "pv_cf": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/pv_capacity_factor_hourly.csv",
+      "mtime": "2025-12-15T19:16:14.366378"
+    },
+    "cost_grid_conn": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_grid_connection.csv",
+      "mtime": "2025-12-15T19:16:14.358378"
+    },
+    "cost_grid_limits": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/node_grid_limits.csv",
+      "mtime": "2025-12-15T19:16:14.358378"
+    },
+    "pv_cost": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/pv_price_scenarios.json",
+      "mtime": "2025-12-15T19:16:14.370378"
+    },
+    "ess_cost": {
+      "path": "/home/dogtoree/Paper06Base/Data/A_BaselineInputs/storage_tech_params.json",
+      "mtime": "2025-12-15T19:16:14.370378"
+    }
+  },
+  "outputs": {
+    "comparison_summary": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_4c_MiniSupplement_LowCost/comparison_summary.csv",
+    "solutions_dir": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_4c_MiniSupplement_LowCost/solutions",
+    "summary_txt": "/home/dogtoree/Paper06Base/Planning/Results_S3/S3_4c_MiniSupplement_LowCost/summary_s3_4c.txt"
+  },
+  "pv_selected_vs_base": {
+    "base": "False",
+    "low": false
+  },
+  "ess_selected_vs_base": {
+    "base": "False",
+    "low": false
+  }
+}

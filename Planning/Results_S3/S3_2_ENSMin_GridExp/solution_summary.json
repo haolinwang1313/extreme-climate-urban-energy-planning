@@ -1,0 +1,14 @@
+{
+  "ENS_total_GWh_baseline": 9.23633928175129,
+  "ENS_total_GWh_min": 0.0,
+  "ENS_reduction_GWh": 9.23633928175129,
+  "ENS_min_is_zero": true,
+  "total_dCap_kW": 653875.5535489429,
+  "max_dCap_kW": 19834.140625,
+  "max_dCap_node": "k100_0029",
+  "num_nodes_dCap_gt_0": 100,
+  "solver_name": "HiGHS",
+  "solver_status": "Optimal (analytical)",
+  "termination_condition": "Optimal (analytical)",
+  "objective_value_raw": 0.6538755535489429
+}

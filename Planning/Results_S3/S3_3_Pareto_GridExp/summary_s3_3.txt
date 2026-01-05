@@ -1,0 +1,9 @@
+baseline ENS_GWh=9.236339
+cost model used=node-level:grid_connection_cost_yuan_per_kW
+eps_00: ENS_target=9.236339, ENS_achieved=9.236339, cost=0.00, total_dCap=0.00
+eps_04: ENS_target=5.131299, ENS_achieved=5.131296, cost=106320342.30, total_dCap=132900.44
+eps_08: ENS_target=1.026260, ENS_achieved=1.026248, cost=342103247.81, total_dCap=427629.03
+eps_09: ENS_target=0.000000, ENS_achieved=0.000000, cost=523100437.76, total_dCap=653875.56
+monotonic check PASS
+zero-ENS feasibility PASS
+output path: /home/dogtoree/Paper06Base/Planning/Results_S3/S3_3_Pareto_GridExp

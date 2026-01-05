@@ -1,0 +1,42 @@
+scenario,type,ENS_total_GWh,ENS_total_kWh,ENS_peak_kW,ENS_peak_time,top1_node,top1_node_ENS_GWh,rank,node_id,ENS_kWh,ENS_GWh,timestamp,ENS_total_kW
+coldspell_2018,scenario_summary,0.0,0.0,0.0,2017-01-01,k100_0017,0.0,,,,,,
+coldspell_2018,top_node,,,0.0,,,,1.0,k100_0001,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,2.0,k100_0002,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,3.0,k100_0003,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,4.0,k100_0004,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,5.0,k100_0005,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,6.0,k100_0006,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,7.0,k100_0007,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,8.0,k100_0008,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,9.0,k100_0009,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,10.0,k100_0010,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,11.0,k100_0011,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,12.0,k100_0012,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,13.0,k100_0013,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,14.0,k100_0014,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,15.0,k100_0015,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,16.0,k100_0016,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,17.0,k100_0017,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,18.0,k100_0018,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,19.0,k100_0019,0.0,0.0,,
+coldspell_2018,top_node,,,0.0,,,,20.0,k100_0020,0.0,0.0,,
+coldspell_2018,top_hour,,,,,,,1.0,,,,2017-01-01 00:00:00,0.0
+coldspell_2018,top_hour,,,,,,,2.0,,,,2017-01-01 01:00:00,0.0
+coldspell_2018,top_hour,,,,,,,3.0,,,,2017-01-01 02:00:00,0.0
+coldspell_2018,top_hour,,,,,,,4.0,,,,2017-01-01 03:00:00,0.0
+coldspell_2018,top_hour,,,,,,,5.0,,,,2017-01-01 04:00:00,0.0
+coldspell_2018,top_hour,,,,,,,6.0,,,,2017-01-01 05:00:00,0.0
+coldspell_2018,top_hour,,,,,,,7.0,,,,2017-01-01 06:00:00,0.0
+coldspell_2018,top_hour,,,,,,,8.0,,,,2017-01-01 07:00:00,0.0
+coldspell_2018,top_hour,,,,,,,9.0,,,,2017-01-01 08:00:00,0.0
+coldspell_2018,top_hour,,,,,,,10.0,,,,2017-01-01 09:00:00,0.0
+coldspell_2018,top_hour,,,,,,,11.0,,,,2017-01-01 10:00:00,0.0
+coldspell_2018,top_hour,,,,,,,12.0,,,,2017-01-01 11:00:00,0.0
+coldspell_2018,top_hour,,,,,,,13.0,,,,2017-01-01 12:00:00,0.0
+coldspell_2018,top_hour,,,,,,,14.0,,,,2017-01-01 13:00:00,0.0
+coldspell_2018,top_hour,,,,,,,15.0,,,,2017-01-01 14:00:00,0.0
+coldspell_2018,top_hour,,,,,,,16.0,,,,2017-01-01 15:00:00,0.0
+coldspell_2018,top_hour,,,,,,,17.0,,,,2017-01-01 16:00:00,0.0
+coldspell_2018,top_hour,,,,,,,18.0,,,,2017-01-01 17:00:00,0.0
+coldspell_2018,top_hour,,,,,,,19.0,,,,2017-01-01 18:00:00,0.0
+coldspell_2018,top_hour,,,,,,,20.0,,,,2017-01-01 19:00:00,0.0

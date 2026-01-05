@@ -1,0 +1,27 @@
+{
+  "k": "k100",
+  "pv_weight": 0.5,
+  "season_mapping": {
+    "winter": [
+      12,
+      1,
+      2
+    ],
+    "spring": [
+      3,
+      4,
+      5
+    ],
+    "summer": [
+      6,
+      7,
+      8
+    ],
+    "autumn": [
+      9,
+      10,
+      11
+    ]
+  },
+  "notes": "season x daytype \u4ee3\u8868\u65e5\uff0c24h \u5168\u4fdd\u7559\uff1b\u6743\u91cd=\u8be5\u7ec4\u5929\u6570\uff1b\u8ddd\u79bb=\u8d1f\u8377\u6807\u51c6\u5316 L2 + pv_weight * PV L2\u3002"
+}

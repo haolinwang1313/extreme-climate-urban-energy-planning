@@ -1,0 +1,7 @@
+{
+  "hazard": "coldspell",
+  "year": 2018,
+  "description": "Extreme climate scenario input for resilience planning",
+  "source_data": "CDmet + CMFD precipitation",
+  "temporal_resolution": "1 day"
+}

@@ -1,0 +1,24 @@
+{
+  "notes": "CAPEX numbers are DC-side total installed cost (module+BOS+soft cost) in CNY/kW. O&M is annual fixed fraction of CAPEX. Degradation is linear percentage per year (energy).",
+  "currency": "CNY",
+  "scenarios": {
+    "low": {
+      "capex_yuan_per_kW": 4000,
+      "om_fix_fraction": 0.01,
+      "lifetime_years": 25,
+      "degradation_fraction_per_year": 0.005
+    },
+    "base": {
+      "capex_yuan_per_kW": 5000,
+      "om_fix_fraction": 0.015,
+      "lifetime_years": 25,
+      "degradation_fraction_per_year": 0.006
+    },
+    "high": {
+      "capex_yuan_per_kW": 6000,
+      "om_fix_fraction": 0.02,
+      "lifetime_years": 25,
+      "degradation_fraction_per_year": 0.007
+    }
+  }
+}

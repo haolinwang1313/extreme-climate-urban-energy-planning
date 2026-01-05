@@ -1,0 +1,53 @@
+{
+  "flat_price_yuan_per_kWh": 0.794,
+  "multipliers": {
+    "valley": 0.6,
+    "flat": 1.0,
+    "peak": 1.4
+  },
+  "peak_blocks": [
+    [
+      10,
+      15
+    ],
+    [
+      18,
+      22
+    ]
+  ],
+  "night_valley": [
+    [
+      0,
+      7
+    ]
+  ],
+  "spring_autumn_midday_valley": [
+    [
+      10,
+      14
+    ]
+  ],
+  "season_months": {
+    "spring": [
+      3,
+      4,
+      5
+    ],
+    "summer": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "autumn": [
+      10,
+      11
+    ],
+    "winter": [
+      1,
+      2,
+      12
+    ]
+  },
+  "notes": "Baseline flat price from GlobalPetrolPrices (commercial avg 0.794 CNY/kWh); multipliers consistent with Jiangsu TOU policy (2025) with midday valley in spring/autumn."
+}

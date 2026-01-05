@@ -1,0 +1,43 @@
+{
+  "battery": {
+    "description": "Lithium-ion (4h duration typical), single technology baseline",
+    "eta_ch": 0.95,
+    "eta_dis": 0.95,
+    "capex_power_yuan_per_kW": 700,
+    "capex_energy_yuan_per_kWh": 1200,
+    "lifetime_years": 12,
+    "om_fix_fraction": 0.02,
+    "dod_max": 0.8,
+    "roundtrip_efficiency": 0.9025
+  },
+  "scenarios": {
+    "low": {
+      "capex_power_yuan_per_kW": 500,
+      "capex_energy_yuan_per_kWh": 1000,
+      "eta_ch": 0.95,
+      "eta_dis": 0.95,
+      "lifetime_years": 12,
+      "om_fix_fraction": 0.015,
+      "dod_max": 0.8
+    },
+    "base": {
+      "capex_power_yuan_per_kW": 700,
+      "capex_energy_yuan_per_kWh": 1200,
+      "eta_ch": 0.95,
+      "eta_dis": 0.95,
+      "lifetime_years": 12,
+      "om_fix_fraction": 0.02,
+      "dod_max": 0.8
+    },
+    "high": {
+      "capex_power_yuan_per_kW": 900,
+      "capex_energy_yuan_per_kWh": 1400,
+      "eta_ch": 0.93,
+      "eta_dis": 0.93,
+      "lifetime_years": 10,
+      "om_fix_fraction": 0.025,
+      "dod_max": 0.75
+    }
+  },
+  "notes": "CAPEX splits power-kW and energy-kWh. Values reflect 2024–2025 China utility/commercial Li-ion ranges (approx 0.5–0.9 yuan/W for PCS + 1.0–1.4 yuan/Wh for battery packs/BOS). Roundtrip efficiency = eta_ch * eta_dis."
+}
