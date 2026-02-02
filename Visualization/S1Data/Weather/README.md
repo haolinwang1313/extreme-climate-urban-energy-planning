@@ -24,6 +24,15 @@ python /home/dogtoree/Paper06/Visualization/S1Data/Weather/make_S1_weather_figs.
 python /home/dogtoree/Paper06/Visualization/S1Data/Weather/make_S1_weather_figs.py --only Fig_S1_2
 ```
 
+使用外部/指定日尺度数据并避免覆盖原图（示例：绝对气温版）：
+
+```bash
+python /home/dogtoree/Paper06/Visualization/S1Data/Weather/make_S1_weather_figs.py \
+  --only Fig_S1_2 \
+  --daily-path /home/dogtoree/Paper06/Data/B_ResilienceScenarios/xinwu_daily_climate_absolute.parquet \
+  --output-suffix absolute
+```
+
 ## 依赖
 
 必需：
@@ -50,6 +59,10 @@ python /home/dogtoree/Paper06/Visualization/S1Data/Weather/make_S1_weather_figs.
 - 任意 `*.gpkg` 或 `*.shp`，文件名包含 `xinwu` 或 `boundary`
 
 若没有找到格点气象数据，脚本会在生成 Fig_S1_5 时直接报错（其余图可用 `--only` 单独生成）。
+
+温度单位说明：
+- 若输入温度看起来是 Kelvin（典型中位数 > 150），脚本会自动转换为 Celsius 后再作图。
+- 若输入已是 Celsius 或 anomaly（围绕 0 波动），不会做单位转换。
 
 ## 逻辑说明
 

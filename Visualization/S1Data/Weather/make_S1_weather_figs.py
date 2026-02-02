@@ -91,6 +91,29 @@ def _first_matching_column(columns: Iterable[str], candidates: List[str]) -> Opt
     return None
 
 
+def _normalize_temperature_unit(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Convert Kelvin to Celsius when the detected temperature scale is Kelvin.
+    For anomaly series (typically centered around 0), values are left unchanged.
+    """
+    df = df.copy()
+    temp_cols = [c for c in ["t_max", "t_min", "t_mean"] if c in df.columns]
+    if not temp_cols:
+        return df
+
+    values = np.concatenate([df[c].to_numpy(dtype=float) for c in temp_cols])
+    finite_vals = values[np.isfinite(values)]
+    if finite_vals.size == 0:
+        return df
+
+    # Daily air temperatures in Kelvin are usually around 260-320.
+    if float(np.median(finite_vals)) > 150.0:
+        for c in temp_cols:
+            df[c] = df[c] - 273.15
+
+    return df
+
+
 def _normalize_daily_columns(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     date_col = _first_matching_column(df.columns, DATE_COLS)
@@ -114,7 +137,9 @@ def _normalize_daily_columns(df: pd.DataFrame) -> pd.DataFrame:
     if missing:
         raise ValueError(f"Daily climate data missing columns: {missing}")
 
-    return df[["date", "t_max", "t_min", "t_mean"]].sort_values("date")
+    out_df = df[["date", "t_max", "t_min", "t_mean"]].sort_values("date")
+    out_df = _normalize_temperature_unit(out_df)
+    return out_df
 
 
 def _load_daily_climate(path: Path) -> RegionDaily:
@@ -286,6 +311,7 @@ def region_daily_from_grid(grid: GridData) -> RegionDaily:
             "t_mean": tmean_ts.values,
         }
     ).sort_values("date")
+    df = _normalize_temperature_unit(df)
 
     return RegionDaily(df=df, source=grid.source)
 
@@ -524,36 +550,61 @@ def main() -> None:
         default="all",
         help="Generate only one figure (default: all).",
     )
+    parser.add_argument(
+        "--daily-path",
+        default="",
+        help="Optional explicit daily climate parquet/csv path.",
+    )
+    parser.add_argument(
+        "--output-suffix",
+        default="",
+        help="Append suffix to output filenames, e.g. 'absolute'.",
+    )
     args = parser.parse_args()
 
     _set_style()
-
-    grid = find_grid_climate()
-    if grid is not None:
-        region_daily = region_daily_from_grid(grid)
-        daily_source = str(grid.source)
+    grid = None
+    if args.daily_path:
+        daily_path = Path(args.daily_path)
+        if not daily_path.is_file():
+            raise FileNotFoundError(f"Daily climate file not found: {daily_path}")
+        region_daily = _load_daily_climate(daily_path)
+        daily_source = str(daily_path)
     else:
-        region_daily = find_region_daily()
-        daily_source = str(region_daily.source)
+        grid = find_grid_climate()
+        if grid is not None:
+            region_daily = region_daily_from_grid(grid)
+            daily_source = str(grid.source)
+        else:
+            region_daily = find_region_daily()
+            daily_source = str(region_daily.source)
 
     df = region_daily.df
     thresholds = _compute_thresholds(df)
 
     outputs = []
 
+    suffix = args.output_suffix.strip().strip("_")
+
+    def out_file(base_name: str) -> Path:
+        p = Path(base_name)
+        if not suffix:
+            return OUT_DIR / p.name
+        return OUT_DIR / f"{p.stem}_{suffix}{p.suffix}"
+
     if args.only in ["all", "Fig_S1_2"]:
-        out_path = OUT_DIR / "Fig_S1_2_meteo_distributions.png"
+        out_path = out_file("Fig_S1_2_meteo_distributions.png")
         plot_meteo_distributions(df, thresholds, out_path)
         outputs.append((out_path, daily_source))
 
     if args.only in ["all", "Fig_S1_3"]:
-        out_path = OUT_DIR / "Fig_S1_3_extreme_detection_years.png"
+        out_path = out_file("Fig_S1_3_extreme_detection_years.png")
         plot_detection_years(df, thresholds, out_path)
         outputs.append((out_path, daily_source))
 
     windows = None
     if args.only in ["all", "Fig_S1_4"]:
-        out_path = OUT_DIR / "Fig_S1_4_event_window_timeseries.png"
+        out_path = out_file("Fig_S1_4_event_window_timeseries.png")
         windows = plot_event_window_timeseries(df, thresholds, out_path)
         outputs.append((out_path, daily_source))
 
@@ -566,7 +617,7 @@ def main() -> None:
         if windows is None:
             windows = plot_event_window_timeseries(df, thresholds, OUT_DIR / "_tmp_event_window.png")
             (OUT_DIR / "_tmp_event_window.png").unlink(missing_ok=True)
-        out_path = OUT_DIR / "Fig_S1_5_event_window_spatial_consistency.png"
+        out_path = out_file("Fig_S1_5_event_window_spatial_consistency.png")
         plot_event_window_spatial(grid, windows, out_path)
         outputs.append((out_path, str(grid.source)))
 
