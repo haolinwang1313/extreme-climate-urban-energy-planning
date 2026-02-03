@@ -393,7 +393,7 @@ def plot_energy_map(nodes: NodesGeo, energy_df: pd.DataFrame, boundary_info: Opt
             edgecolors="#444444",
         )
 
-    boundary_gdf.boundary.plot(ax=ax, color="black", linewidth=0.4)
+    # boundary_gdf.boundary.plot(ax=ax, color="black", linewidth=0.4)
 
     bounds = boundary_gdf.total_bounds
     ax.set_xlim(bounds[0], bounds[2])
