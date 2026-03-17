@@ -10,6 +10,7 @@ import pandas as pd
 # 路径设置
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -29,13 +30,16 @@ def get_git_commit(repo_dir: Path) -> str:
         return "unknown"
 
 
+def s2_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Quantification", "Results_S2", *parts))
+
+
 def has_columns(df: pd.DataFrame, cols) -> bool:
     return all(c in df.columns for c in cols)
 
 
 def main() -> None:
-    out_dir = BASE_DIR / "Results_S2" / "Diagnostics_ColdspellZeroENS"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     load_path = REPO_DIR / "Data" / "C_HourlyClimate" / "scenario_load_coldspell_2018.parquet"
     cap_path = REPO_DIR / "Data" / "A_BaselineInputs" / "node_grid_connection.csv"
@@ -115,7 +119,7 @@ def main() -> None:
                 "heating_share_peak",
             ]
         ],
-        out_dir / "coldspell_window_capacity_margin_topnodes.csv",
+        s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_capacity_margin_topnodes.csv"),
     )
 
     # 全局摘要
@@ -152,7 +156,7 @@ def main() -> None:
             }
         )
 
-    write_json(summary, out_dir / "coldspell_window_summary.json")
+    write_json(summary, s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_summary.json"))
 
     # 元数据
     run_metadata = {
@@ -163,11 +167,11 @@ def main() -> None:
             "capacity": {"path": str(cap_path), "mtime": get_mtime(cap_path), "field": "P_grid_existing_kW"},
         },
         "outputs": {
-            "topnodes_csv": str(out_dir / "coldspell_window_capacity_margin_topnodes.csv"),
-            "summary_json": str(out_dir / "coldspell_window_summary.json"),
+            "topnodes_csv": str(s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_capacity_margin_topnodes.csv")),
+            "summary_json": str(s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_summary.json")),
         },
     }
-    write_json(run_metadata, out_dir / "run_metadata.json")
+    write_json(run_metadata, s2_output("Diagnostics_ColdspellZeroENS", "run_metadata.json"))
 
     # 终端摘要（固定 8 行）
     max_margin_idx = agg["margin_kW"].idxmax()

@@ -1,2 +1,0 @@
-item,filepath,key_columns,notes
-pareto_curve,/home/dogtoree/Paper06/Planning/Results_S3/S3_3_Pareto_GridExp/pareto_curve.csv,"ENS_target_GWh,ENS_achieved_GWh,total_cost_yuan",epsilon-constraint scan results (heatwave only)

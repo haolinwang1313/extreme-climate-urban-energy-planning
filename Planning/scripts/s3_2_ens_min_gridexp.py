@@ -8,12 +8,17 @@ import subprocess
 # 路径设置
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
 from src.io import read_parquet, write_parquet, write_json, get_mtime  # noqa: E402
 from src.opt_gridexp import solve_gridexp_ens_min  # noqa: E402
 from src.postprocess import summarize_after, build_node_expansion  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -31,14 +36,13 @@ def get_git_commit(repo_dir: Path) -> str:
 
 
 def main():
-    results_dir = BASE_DIR / "Results_S3" / "S3_2_ENSMin_GridExp"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 输入路径
-    load_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_load_heatwave_2013.parquet"
-    cap_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_caps_and_limits.parquet"
-    baseline_summary_path = BASE_DIR / "Results_S3" / "S3_1_BaselineCheck" / "ens_summary_heatwave_baseline.csv"
-    baseline_hourly_path = BASE_DIR / "Results_S3" / "S3_1_BaselineCheck" / "ens_hourly_heatwave_baseline.parquet"
+    load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
+    baseline_summary_path = s3_output("S3_1_BaselineCheck", "ens_summary_heatwave_baseline.csv")
+    baseline_hourly_path = s3_output("S3_1_BaselineCheck", "ens_hourly_heatwave_baseline.parquet")
 
     # 读取数据
     load_df = read_parquet(load_path)
@@ -107,10 +111,16 @@ def main():
     ]
 
     # 写输出
-    write_parquet(ens_after_df, results_dir / "ens_hourly_after.parquet")
+    ens_hourly_after_path = s3_output("S3_2_ENSMin_GridExp", "ens_hourly_after.parquet")
+    ens_summary_after_path = s3_output("S3_2_ENSMin_GridExp", "ens_summary_after.csv")
+    node_expansion_path = s3_output("S3_2_ENSMin_GridExp", "node_expansion.csv")
+    solution_summary_path = s3_output("S3_2_ENSMin_GridExp", "solution_summary.json")
+    run_metadata_path = s3_output("S3_2_ENSMin_GridExp", "run_metadata.json")
+    summary_txt_path = s3_output("S3_2_ENSMin_GridExp", "summary_s3_2.txt")
+    write_parquet(ens_after_df, ens_hourly_after_path)
     summary_df = pd.concat([scenario_summary_after, top_nodes_after, top_hours_after], ignore_index=True)
-    summary_df.to_csv(results_dir / "ens_summary_after.csv", index=False)
-    node_expansion.to_csv(results_dir / "node_expansion.csv", index=False)
+    summary_df.to_csv(ens_summary_after_path, index=False)
+    node_expansion.to_csv(node_expansion_path, index=False)
 
     solution_summary = {
         "ENS_total_GWh_baseline": ENS_total_baseline,
@@ -126,7 +136,7 @@ def main():
         "termination_condition": solve_info.get("status"),
         "objective_value_raw": solve_info.get("objective_value_raw"),
     }
-    write_json(solution_summary, results_dir / "solution_summary.json")
+    write_json(solution_summary, solution_summary_path)
 
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
@@ -138,14 +148,14 @@ def main():
             "baseline_hourly": {"path": str(baseline_hourly_path), "mtime": get_mtime(baseline_hourly_path)},
         },
         "outputs": {
-            "ens_hourly_after": str(results_dir / "ens_hourly_after.parquet"),
-            "ens_summary_after": str(results_dir / "ens_summary_after.csv"),
-            "node_expansion": str(results_dir / "node_expansion.csv"),
-            "solution_summary": str(results_dir / "solution_summary.json"),
-            "summary_txt": str(results_dir / "summary_s3_2.txt"),
+            "ens_hourly_after": str(ens_hourly_after_path),
+            "ens_summary_after": str(ens_summary_after_path),
+            "node_expansion": str(node_expansion_path),
+            "solution_summary": str(solution_summary_path),
+            "summary_txt": str(summary_txt_path),
         },
     }
-    write_json(run_metadata, results_dir / "run_metadata.json")
+    write_json(run_metadata, run_metadata_path)
 
     summary_lines = [
         f"baseline ENS_total_GWh={ENS_total_baseline:.6f}",
@@ -156,7 +166,7 @@ def main():
         f"max dCap: node={dcap_series.idxmax()}, value={dcap_series.max():.2f}",
         f"solver status={solve_info.get('status')}",
     ]
-    (results_dir / "summary_s3_2.txt").write_text("\n".join(summary_lines), encoding="utf-8")
+    summary_txt_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
     # 终端 8 行
     print(f"baseline ENS_total_GWh={ENS_total_baseline:.6f}")

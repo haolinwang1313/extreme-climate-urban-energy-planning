@@ -7,6 +7,7 @@ import numpy as np
 # 路径设置
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -18,6 +19,10 @@ from src.checks import (  # noqa: E402
     check_capacity,
 )
 from src.snapshot import build_inputs_snapshot, build_run_metadata  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def load_heatwave() -> pd.DataFrame:
@@ -83,9 +88,7 @@ def load_potentials():
 
 
 def main():
-    results_dir = BASE_DIR / "Results_S3" / "S3_0_Inputs"
-    data_dir = results_dir / "data"
-    data_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 读取数据
     load_df, load_path = load_heatwave()
@@ -113,11 +116,14 @@ def main():
     load_out = load_df[
         [c for c in ["timestamp", "node_id", "P_total_s_kW", "P_cooling_s_kW", "P_heating_s_kW", "P_other_s_kW"] if c in load_df.columns]
     ]
-    write_parquet(load_out, data_dir / "s3_load_heatwave_2013.parquet")
-    write_parquet(cap_df[["node_id", "Cap_grid_existing_kW", "Cap_grid_add_max_kW", "Cap_grid_max_kW"]], data_dir / "s3_caps_and_limits.parquet")
+    load_out_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    caps_out_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
+    pot_out_path = s3_output("S3_0_Inputs", "data", "s3_resource_potentials.parquet")
+    write_parquet(load_out, load_out_path)
+    write_parquet(cap_df[["node_id", "Cap_grid_existing_kW", "Cap_grid_add_max_kW", "Cap_grid_max_kW"]], caps_out_path)
     write_parquet(
         pot_df[["node_id", "PV_potential_kW", "Wind_potential_kW", "ESS_power_max_kW", "ESS_energy_max_kWh"]],
-        data_dir / "s3_resource_potentials.parquet",
+        pot_out_path,
     )
 
     # 快速 sanity 打印并写文本
@@ -143,8 +149,7 @@ def main():
     sys_peak_val = system_ts.max()
     summary_lines.append(f"System peak load: {sys_peak_val:.2f} kW at {sys_peak_time}")
 
-    summary_path = results_dir / "summary_s3_0.txt"
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    summary_path = s3_output("S3_0_Inputs", "summary_s3_0.txt")
     summary_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
     # inputs snapshot
@@ -168,22 +173,22 @@ def main():
     }
     unit_rules = {"MW_to_kW": ["Cap_grid_add_max_MW", "Cap_batP_max_MW -> ESS_power_max_kW", "Cap_batE_max_MWh -> ESS_energy_max_kWh"]}
     inputs_snapshot = build_inputs_snapshot(snapshot_paths, field_map, unit_rules)
-    inputs_snapshot_path = results_dir / "inputs_snapshot.json"
+    inputs_snapshot_path = s3_output("S3_0_Inputs", "inputs_snapshot.json")
     write_json(inputs_snapshot, inputs_snapshot_path)
 
     outputs = {
         "planning_ready": [
-            str(data_dir / "s3_load_heatwave_2013.parquet"),
-            str(data_dir / "s3_caps_and_limits.parquet"),
-            str(data_dir / "s3_resource_potentials.parquet"),
+            str(load_out_path),
+            str(caps_out_path),
+            str(pot_out_path),
         ],
         "summary": str(summary_path),
         "inputs_snapshot": str(inputs_snapshot_path),
     }
     run_metadata = build_run_metadata(REPO_DIR, outputs, inputs_snapshot_path)
-    write_json(run_metadata, results_dir / "run_metadata.json")
+    write_json(run_metadata, s3_output("S3_0_Inputs", "run_metadata.json"))
 
-    print(f"S3-0 inputs prepared. Outputs at: {results_dir}")
+    print(f"S3-0 inputs prepared. Outputs at: {OUTPUTS_DIR}")
 
 
 if __name__ == "__main__":

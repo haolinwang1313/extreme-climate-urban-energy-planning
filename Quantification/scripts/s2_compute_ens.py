@@ -8,6 +8,8 @@ import pandas as pd
 
 # 将 Quantification 目录加入路径，使用 src.* 形式导入，避免与内置 io 冲突
 BASE_DIR = Path(__file__).resolve().parents[1]
+REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -32,10 +34,13 @@ def get_git_commit(base_dir: Path) -> str:
         return "unknown"
 
 
+def s2_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Quantification", "Results_S2", *parts))
+
+
 def main() -> None:
     data_dir = BASE_DIR.parent / "Data"
-    results_dir = BASE_DIR / "Results_S2"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     scenario_files: Dict[str, Path] = {
         "heatwave_2013": data_dir / "C_HourlyClimate" / "scenario_load_heatwave_2013.parquet",
@@ -56,11 +61,11 @@ def main() -> None:
         df_ens = compute_ens(df_load, cap_df)
         check_ens(df_ens, scenario, expected_rows)
 
-        out_parquet = results_dir / f"ens_hourly_{scenario}.parquet"
+        out_parquet = s2_output(f"ens_hourly_{scenario}.parquet")
         write_parquet(df_ens, out_parquet)
 
         summary_df = build_summary(df_ens, scenario)
-        out_csv = results_dir / f"ens_summary_{scenario}.csv"
+        out_csv = s2_output(f"ens_summary_{scenario}.csv")
         write_csv(summary_df, out_csv)
 
         metadata_inputs[scenario] = {
@@ -80,12 +85,12 @@ def main() -> None:
         },
         "inputs": metadata_inputs,
         "outputs": {
-            "ens_hourly": [str(results_dir / f"ens_hourly_{k}.parquet") for k in scenario_files],
-            "ens_summary": [str(results_dir / f"ens_summary_{k}.csv") for k in scenario_files],
+            "ens_hourly": [str(s2_output(f"ens_hourly_{k}.parquet")) for k in scenario_files],
+            "ens_summary": [str(s2_output(f"ens_summary_{k}.csv")) for k in scenario_files],
         },
     }
-    write_json(run_metadata, results_dir / "run_metadata.json")
-    print("\n全部情景完成，结果已写入 Results_S2/ 并记录元数据。")
+    write_json(run_metadata, s2_output("run_metadata.json"))
+    print("\n全部情景完成，结果已写入 Outputs/ 并记录元数据。")
 
 
 if __name__ == "__main__":

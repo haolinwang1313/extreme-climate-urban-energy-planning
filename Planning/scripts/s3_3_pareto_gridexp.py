@@ -8,6 +8,7 @@ import subprocess
 # 路径设置
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -20,6 +21,10 @@ from src.pareto_gridexp import (  # noqa: E402
     compute_ens_after,
     ensure_monotonic,
 )
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -37,14 +42,11 @@ def get_git_commit(repo_dir: Path) -> str:
 
 
 def main():
-    results_dir = BASE_DIR / "Results_S3" / "S3_3_Pareto_GridExp"
-    solutions_dir = results_dir / "solutions"
-    results_dir.mkdir(parents=True, exist_ok=True)
-    solutions_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 输入
-    load_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_load_heatwave_2013.parquet"
-    cap_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_caps_and_limits.parquet"
+    load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
     conn_path = REPO_DIR / "Data" / "A_BaselineInputs" / "node_grid_connection.csv"
     limits_path = REPO_DIR / "Data" / "A_BaselineInputs" / "node_grid_limits.csv"
 
@@ -108,8 +110,8 @@ def main():
         )
 
         # 保存方案
-        sol_dir = solutions_dir / eps_id
-        sol_dir.mkdir(parents=True, exist_ok=True)
+        node_expansion_path = s3_output("S3_3_Pareto_GridExp", "solutions", eps_id, "node_expansion.csv")
+        solution_summary_path = s3_output("S3_3_Pareto_GridExp", "solutions", eps_id, "solution_summary.json")
         node_expansion = pd.DataFrame(
             {
                 "node_id": dcap_series.index,
@@ -121,7 +123,7 @@ def main():
                 "cost_yuan_node": cost_per_node,
             }
         ).reset_index(drop=True)
-        node_expansion.to_csv(sol_dir / "node_expansion.csv", index=False)
+        node_expansion.to_csv(node_expansion_path, index=False)
 
         solution_summary = {
             "ENS_target_GWh": target_kWh / 1e6,
@@ -134,7 +136,7 @@ def main():
             "max_dCap_value": float(dcap_series.max()),
             "num_nodes_at_addmax": int((dcap_series >= cap_bounds - 1e-6).sum()),
         }
-        write_json(solution_summary, sol_dir / "solution_summary.json")
+        write_json(solution_summary, solution_summary_path)
 
         ens_list.append(ens_GWh)
         cost_list.append(total_cost)
@@ -149,8 +151,11 @@ def main():
     if not zero_feasible:
         raise AssertionError("add_max 不足以清零 ENS（eps_09 未到 0）")
 
+    pareto_curve_path = s3_output("S3_3_Pareto_GridExp", "pareto_curve.csv")
+    run_metadata_path = s3_output("S3_3_Pareto_GridExp", "run_metadata.json")
+    summary_txt_path = s3_output("S3_3_Pareto_GridExp", "summary_s3_3.txt")
     pareto_df = pd.DataFrame(pareto_rows)
-    pareto_df.to_csv(results_dir / "pareto_curve.csv", index=False)
+    pareto_df.to_csv(pareto_curve_path, index=False)
 
     # 运行元数据
     run_metadata = {
@@ -164,13 +169,13 @@ def main():
         },
         "cost_model": cost_model_info,
         "outputs": {
-            "pareto_curve": str(results_dir / "pareto_curve.csv"),
-            "solutions_dir": str(solutions_dir),
+            "pareto_curve": str(pareto_curve_path),
+            "solutions_prefix": str(OUTPUTS_DIR / "Planning__Results_S3__S3_3_Pareto_GridExp__solutions__"),
         },
         "monotonic": {"ENS_nonincreasing": mono_ens, "cost_nondecreasing": mono_cost},
         "zero_feasible": zero_feasible,
     }
-    write_json(run_metadata, results_dir / "run_metadata.json")
+    write_json(run_metadata, run_metadata_path)
 
     # summary txt
     lines = [
@@ -183,8 +188,8 @@ def main():
         )
     lines.append(f"monotonic check {'PASS' if (mono_ens and mono_cost) else 'FAIL'}")
     lines.append(f"zero-ENS feasibility {'PASS' if zero_feasible else 'FAIL'}")
-    lines.append(f"output path: {results_dir}")
-    (results_dir / "summary_s3_3.txt").write_text("\n".join(lines), encoding="utf-8")
+    lines.append(f"output path: {OUTPUTS_DIR}")
+    summary_txt_path.write_text("\n".join(lines), encoding="utf-8")
 
     # 终端打印（固定 12 行）
     for l in lines:

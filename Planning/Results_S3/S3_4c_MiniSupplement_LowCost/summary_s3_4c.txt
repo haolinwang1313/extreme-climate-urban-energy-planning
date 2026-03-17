@@ -1,6 +1,0 @@
-ENS_target=0.923634 GWh
-Grid-only: cost=351314560.00, dCap=439143.38
-Grid+PV: cost=351314560.00, dCap=439143.38, PV=0.00
-Grid+PV+ESS: cost=351314560.00, dCap=439143.38, PV=0.00, ESS=0.00
-Comparison vs base: PV_selected=False, ESS_selected=False
-Output path: /home/dogtoree/Paper06Base/Planning/Results_S3/S3_4c_MiniSupplement_LowCost

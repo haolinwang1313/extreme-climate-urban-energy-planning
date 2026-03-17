@@ -9,6 +9,8 @@ import numpy as np
 
 # 加入 Quantification 根目录，使用 src.*
 BASE_DIR = Path(__file__).resolve().parents[1]
+REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -22,7 +24,7 @@ from src.compare import (  # noqa: E402
     top_hours_comparison,
     compare_key_metrics,
 )
-from src.report import save_tables, save_metrics_json  # noqa: E402
+from src.report import save_metrics_json  # noqa: E402
 
 
 def get_git_commit(base_dir: Path) -> str:
@@ -37,6 +39,10 @@ def get_git_commit(base_dir: Path) -> str:
         )
     except Exception:
         return "unknown"
+
+
+def s2_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Quantification", "Results_S2", *parts))
 
 
 def assert_consistency(df_h: pd.DataFrame, df_c: pd.DataFrame, summary_h: pd.DataFrame, summary_c: pd.DataFrame):
@@ -72,19 +78,16 @@ def assert_consistency(df_h: pd.DataFrame, df_c: pd.DataFrame, summary_h: pd.Dat
 
 
 def main() -> None:
-    results_dir = BASE_DIR / "Results_S2"
-    compare_dir = results_dir / "Compare_S2_3"
-    tables_dir = compare_dir / "tables"
-    tables_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 输入文件
     ens_files = {
-        "heatwave": results_dir / "ens_hourly_heatwave_2013.parquet",
-        "coldspell": results_dir / "ens_hourly_coldspell_2018.parquet",
+        "heatwave": s2_output("ens_hourly_heatwave_2013.parquet"),
+        "coldspell": s2_output("ens_hourly_coldspell_2018.parquet"),
     }
     summary_files = {
-        "heatwave": results_dir / "ens_summary_heatwave_2013.csv",
-        "coldspell": results_dir / "ens_summary_coldspell_2018.csv",
+        "heatwave": s2_output("ens_summary_heatwave_2013.csv"),
+        "coldspell": s2_output("ens_summary_coldspell_2018.csv"),
     }
 
     df_h = read_parquet(ens_files["heatwave"])
@@ -113,11 +116,14 @@ def main() -> None:
         "top_nodes_comparison_top20": top_nodes_df,
         "top_hours_comparison_top20": top_hours_df,
     }
-    save_tables(tables, compare_dir)
+    table_paths = {k: s2_output("Compare_S2_3", "tables", f"{k}.csv") for k in tables}
+    for name, df in tables.items():
+        df.to_csv(table_paths[name], index=False)
 
     # JSON 核心指标
     metrics = compare_key_metrics(scenario_h, scenario_c)
-    save_metrics_json(metrics, compare_dir / "s2_3_key_metrics.json")
+    metrics_path = s2_output("Compare_S2_3", "s2_3_key_metrics.json")
+    save_metrics_json(metrics, metrics_path)
 
     # 运行元数据
     run_metadata = {
@@ -142,11 +148,11 @@ def main() -> None:
             },
         },
         "outputs": {
-            "tables": {k: str((compare_dir / "tables" / f"{k}.csv")) for k in tables},
-            "key_metrics_json": str(compare_dir / "s2_3_key_metrics.json"),
+            "tables": {k: str(table_paths[k]) for k in tables},
+            "key_metrics_json": str(metrics_path),
         },
     }
-    write_json(run_metadata, compare_dir / "run_metadata.json")
+    write_json(run_metadata, s2_output("Compare_S2_3", "run_metadata.json"))
 
     # 论文主线摘要（固定 8 行）
     print(f"heatwave: ENS_total_GWh={scenario_h.total_gwh:.4f}, ENS_peak_kW={scenario_h.peak_kw:.2f}, peak_time={scenario_h.peak_time}, peak_node={scenario_h.peak_node}")

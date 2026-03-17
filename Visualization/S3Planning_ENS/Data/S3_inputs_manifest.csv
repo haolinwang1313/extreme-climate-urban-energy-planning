@@ -1,4 +1,0 @@
-item,filepath,key_columns,notes
-planning_scan,/home/dogtoree/Paper06/Planning/Results_S3/S3_3_Pareto_GridExp/pareto_curve.csv,"ENS_achieved_GWh,total_dCap_kW","capacity_expansion derived from total_dCap_kW, unit MW (from total_dCap_kW)"
-baseline_ENS,/home/dogtoree/Paper06/Visualization/S2ENS/Data/S2ENS_results_eventwindow_system.csv,"event_type,ENS_total_GWh",from S2 ENS event window
-event_window,/home/dogtoree/Paper06/Visualization/S2ENS/Data/S2ENS_results_eventwindow_system.csv,"start_datetime,end_datetime",heatwave window 2017-04-25 to 2017-10-15 23:00:00

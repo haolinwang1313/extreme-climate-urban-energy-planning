@@ -9,11 +9,20 @@ import json
 # 路径设置
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
 from src.io import read_parquet, read_csv, write_parquet, write_json  # noqa: E402
 from src.baseline_ens import compute_baseline_ens, summarize_ens  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
+
+
+def s2_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Quantification", "Results_S2", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -31,15 +40,14 @@ def get_git_commit(repo_dir: Path) -> str:
 
 
 def main():
-    results_dir = BASE_DIR / "Results_S3" / "S3_1_BaselineCheck"
-    results_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 输入
-    load_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_load_heatwave_2013.parquet"
-    cap_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_caps_and_limits.parquet"
-    s2_summary_path = REPO_DIR / "Quantification" / "Results_S2" / "ens_summary_heatwave_2013.csv"
+    load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
+    s2_summary_path = s2_output("ens_summary_heatwave_2013.csv")
     # 可选 S2 hourly
-    s2_hourly_path = REPO_DIR / "Quantification" / "Results_S2" / "ens_hourly_heatwave_2013.parquet"
+    s2_hourly_path = s2_output("ens_hourly_heatwave_2013.parquet")
 
     load_df = read_parquet(load_path)
     cap_df = read_parquet(cap_path)[["node_id", "Cap_grid_existing_kW"]]
@@ -61,9 +69,14 @@ def main():
     scenario_summary, top_nodes, top_hours = summarize_ens(ens_df)
 
     # 写输出
-    write_parquet(ens_df, results_dir / "ens_hourly_heatwave_baseline.parquet")
+    ens_hourly_path = s3_output("S3_1_BaselineCheck", "ens_hourly_heatwave_baseline.parquet")
+    ens_summary_path = s3_output("S3_1_BaselineCheck", "ens_summary_heatwave_baseline.csv")
+    crosscheck_path = s3_output("S3_1_BaselineCheck", "crosscheck_with_S2.json")
+    run_metadata_path = s3_output("S3_1_BaselineCheck", "run_metadata.json")
+    summary_txt_path = s3_output("S3_1_BaselineCheck", "summary_s3_1.txt")
+    write_parquet(ens_df, ens_hourly_path)
     summary_df = pd.concat([scenario_summary, top_nodes, top_hours], ignore_index=True)
-    summary_df.to_csv(results_dir / "ens_summary_heatwave_baseline.csv", index=False)
+    summary_df.to_csv(ens_summary_path, index=False)
 
     # cross-check 与 S2
     s2_summary = read_csv(s2_summary_path)
@@ -99,13 +112,13 @@ def main():
             "S2": {"peak_kW": s2_peak_kW, "peak_time": s2_peak_time, "peak_node": s2_peak_node},
         },
     }
-    write_json(cross, results_dir / "crosscheck_with_S2.json")
+    write_json(cross, crosscheck_path)
 
     # 运行元数据
     outputs = {
-        "ens_hourly": str(results_dir / "ens_hourly_heatwave_baseline.parquet"),
-        "ens_summary": str(results_dir / "ens_summary_heatwave_baseline.csv"),
-        "crosscheck": str(results_dir / "crosscheck_with_S2.json"),
+        "ens_hourly": str(ens_hourly_path),
+        "ens_summary": str(ens_summary_path),
+        "crosscheck": str(crosscheck_path),
     }
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
@@ -118,7 +131,7 @@ def main():
         },
         "outputs": outputs,
     }
-    write_json(run_metadata, results_dir / "run_metadata.json")
+    write_json(run_metadata, run_metadata_path)
 
     # summary txt
     summary_lines = [
@@ -128,7 +141,7 @@ def main():
         f"Top1 node: {top_nodes.iloc[0]['node_id']} ENS_GWh={top_nodes.iloc[0]['ENS_GWh']:.6f}" if len(top_nodes) > 0 else "Top1 node: NA",
         f"Top1 hour: {top_hours.iloc[0]['timestamp']} ENS_kW_system={top_hours.iloc[0]['ENS_kW_system']:.2f}" if len(top_hours) > 0 else "Top1 hour: NA",
     ]
-    (results_dir / "summary_s3_1.txt").write_text("\n".join(summary_lines), encoding="utf-8")
+    summary_txt_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
     # 终端 6 行
     print(f"S3 baseline ENS_total_GWh={s3_total:.6f}, ENS_peak_kW={s3_peak_kW:.2f}, peak_time={s3_peak_time}, peak_node={s3_peak_node}")

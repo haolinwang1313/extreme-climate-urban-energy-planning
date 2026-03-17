@@ -9,10 +9,15 @@ import subprocess
 # 路径
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
 from src.io import read_csv, read_json, write_json, get_mtime  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -30,13 +35,12 @@ def get_git_commit(repo_dir: Path) -> str:
 
 
 def main():
-    out_dir = BASE_DIR / "Results_S3" / "S3_4_MiniSupplement" / "diagnostics"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     conn_path = REPO_DIR / "Data" / "A_BaselineInputs" / "node_grid_connection.csv"
     pv_cost_path = REPO_DIR / "Data" / "A_BaselineInputs" / "pv_price_scenarios.json"
     ess_cost_path = REPO_DIR / "Data" / "A_BaselineInputs" / "storage_tech_params.json"
-    cf_diag_path = BASE_DIR / "Results_S3" / "S3_4_MiniSupplement" / "diagnostics" / "pv_cf_diagnostics.json"
+    cf_diag_path = s3_output("S3_4_MiniSupplement", "diagnostics", "pv_cf_diagnostics.json")
 
     conn_df = read_csv(conn_path)
     grid_col = None
@@ -85,7 +89,9 @@ def main():
         "pv_economic": pv_economic,
         "conclusion": conclusion,
     }
-    write_json(diag, out_dir / "cost_economics_diagnostics.json")
+    diag_json_path = s3_output("S3_4_MiniSupplement", "diagnostics", "cost_economics_diagnostics.json")
+    diag_txt_path = s3_output("S3_4_MiniSupplement", "diagnostics", "cost_economics_diagnostics.txt")
+    write_json(diag, diag_json_path)
 
     lines = [
         f"Grid expansion cost ({grid_col}) [¥/kW]: min={cost_grid['min']:.2f}, mean={cost_grid['mean']:.2f}, max={cost_grid['max']:.2f}",
@@ -96,10 +102,10 @@ def main():
         f"pv_economic: {pv_economic}",
         f"Conclusion: {conclusion}",
     ]
-    (out_dir / "cost_economics_diagnostics.txt").write_text("\n".join(lines), encoding="utf-8")
+    diag_txt_path.write_text("\n".join(lines), encoding="utf-8")
 
     print("\n".join(lines))
-    print(f"output path: {out_dir}")
+    print(f"output path: {OUTPUTS_DIR}")
     print("DONE")
 
 

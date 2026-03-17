@@ -8,10 +8,15 @@ import subprocess
 # 路径
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
 from src.io import read_parquet, read_csv, read_json, write_json, get_mtime  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -29,14 +34,13 @@ def get_git_commit(repo_dir: Path) -> str:
 
 
 def main():
-    out_dir = BASE_DIR / "Results_S3" / "S3_4_MiniSupplement" / "diagnostics"
-    out_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    load_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_load_heatwave_2013.parquet"
-    caps_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_caps_and_limits.parquet"
-    pot_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_resource_potentials.parquet"
+    load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    caps_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
+    pot_path = s3_output("S3_0_Inputs", "data", "s3_resource_potentials.parquet")
     cf_path = REPO_DIR / "Data" / "A_BaselineInputs" / "pv_capacity_factor_hourly.csv"
-    ens_path = BASE_DIR / "Results_S3" / "S3_1_BaselineCheck" / "ens_hourly_heatwave_baseline.parquet"
+    ens_path = s3_output("S3_1_BaselineCheck", "ens_hourly_heatwave_baseline.parquet")
 
     load_df = read_parquet(load_path)
     caps_df = read_parquet(caps_path)[["node_id", "Cap_grid_existing_kW"]]
@@ -113,7 +117,9 @@ def main():
         "notes": note,
     }
 
-    write_json(diag, out_dir / "pv_cf_diagnostics.json")
+    diag_json_path = s3_output("S3_4_MiniSupplement", "diagnostics", "pv_cf_diagnostics.json")
+    diag_txt_path = s3_output("S3_4_MiniSupplement", "diagnostics", "pv_cf_diagnostics.txt")
+    write_json(diag, diag_json_path)
     txt_lines = [
         f"CF global min/mean/max: {cf_global['min']:.4f}/{cf_global['mean']:.4f}/{cf_global['max']:.4f}",
         f"CF p10/p50/p90: {cf_global['p10']:.4f}/{cf_global['p50']:.4f}/{cf_global['p90']:.4f}",
@@ -123,7 +129,7 @@ def main():
         f"diagnosis_flag: {diagnosis_flag}",
         f"note: {note}",
     ]
-    (out_dir / "pv_cf_diagnostics.txt").write_text("\n".join(txt_lines), encoding="utf-8")
+    diag_txt_path.write_text("\n".join(txt_lines), encoding="utf-8")
 
     # 终端打印（固定 8 行）
     print(f"CF global min/mean/max: {cf_global['min']:.4f}/{cf_global['mean']:.4f}/{cf_global['max']:.4f}")
@@ -132,7 +138,7 @@ def main():
     print(f"PV potential credit (kW): {pv_potential_credit:.2f}")
     print(f"diagnosis_flag: {diagnosis_flag}")
     print(f"note: {note}")
-    print(f"output path: {out_dir}")
+    print(f"output path: {OUTPUTS_DIR}")
     print("DONE")
 
 

@@ -1,0 +1,14 @@
+{
+  "run_time": "2025-12-16T11:11:05.229144",
+  "git_commit": "unknown",
+  "inputs_snapshot": "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__inputs_snapshot.json",
+  "outputs": {
+    "planning_ready": [
+      "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__data__s3_load_heatwave_2013.parquet",
+      "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__data__s3_caps_and_limits.parquet",
+      "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__data__s3_resource_potentials.parquet"
+    ],
+    "summary": "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__summary_s3_0.txt",
+    "inputs_snapshot": "/home/dogtoree/Paper06/Outputs/Planning____Results_S3__S3_0_Inputs__inputs_snapshot.json"
+  }
+}

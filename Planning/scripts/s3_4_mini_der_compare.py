@@ -9,6 +9,7 @@ import json
 # 路径
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
+OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
@@ -18,6 +19,10 @@ from src.mini_grid_only import solve_grid_only  # noqa: E402
 from src.mini_grid_pv import solve_grid_pv  # noqa: E402
 from src.mini_grid_pv_ess import solve_grid_pv_ess  # noqa: E402
 from src.pareto_gridexp import compute_baseline_deficits  # noqa: E402
+
+
+def s3_output(*parts: str) -> Path:
+    return OUTPUTS_DIR / "__".join(("Planning", "Results_S3", *parts))
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -81,15 +86,12 @@ def build_node_expansion(dcap, pv_cap=None, ess_cap=None, node_ens_after=None, c
 
 
 def run():
-    results_dir = BASE_DIR / "Results_S3" / "S3_4_MiniSupplement"
-    results_dir.mkdir(parents=True, exist_ok=True)
-    solutions_dir = results_dir / "solutions"
-    solutions_dir.mkdir(parents=True, exist_ok=True)
+    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 输入路径
-    load_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_load_heatwave_2013.parquet"
-    cap_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_caps_and_limits.parquet"
-    pot_path = BASE_DIR / "Results_S3" / "S3_0_Inputs" / "data" / "s3_resource_potentials.parquet"
+    load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
+    cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
+    pot_path = s3_output("S3_0_Inputs", "data", "s3_resource_potentials.parquet")
     cf_path = REPO_DIR / "Data" / "A_BaselineInputs" / "pv_capacity_factor_hourly.csv"
     pv_cost_path = REPO_DIR / "Data" / "A_BaselineInputs" / "pv_price_scenarios.json"
     ess_cost_path = REPO_DIR / "Data" / "A_BaselineInputs" / "storage_tech_params.json"
@@ -126,9 +128,9 @@ def run():
     assert ens_after_g <= ENS_TARGET_kWh + 1e-3
     cost_grid_node = {n: dcap_g[n] * cost_grid_df.set_index("node_id").loc[n, "cost_yuan_per_kW"] for n in dcap_g}
     node_table_g = build_node_expansion(dcap_g, node_ens_after=node_ens_after_g, cost_per_node_grid=cost_grid_node, cap_df=cap_df)
-    sol_dir = solutions_dir / "grid_only"
-    sol_dir.mkdir(parents=True, exist_ok=True)
-    node_table_g.to_csv(sol_dir / "node_expansion.csv", index=False)
+    grid_only_node_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_only", "node_expansion.csv")
+    grid_only_summary_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_only", "solution_summary.json")
+    node_table_g.to_csv(grid_only_node_path, index=False)
     summary_g = {
         "scenario": "grid_only",
         "ENS_target_GWh": ENS_TARGET_GWh,
@@ -142,7 +144,7 @@ def run():
         "num_nodes_with_ESS": 0,
         "cost_breakdown": {"grid": cost_g, "pv": 0.0, "ess": 0.0},
     }
-    write_json(summary_g, sol_dir / "solution_summary.json")
+    write_json(summary_g, grid_only_summary_path)
     results.append(summary_g)
 
     # 方案 B：Grid+PV
@@ -160,9 +162,9 @@ def run():
         cost_per_node_pv=cost_pv_node_gp,
         cap_df=cap_df,
     )
-    sol_dir = solutions_dir / "grid_pv"
-    sol_dir.mkdir(parents=True, exist_ok=True)
-    node_table_gp.to_csv(sol_dir / "node_expansion.csv", index=False)
+    grid_pv_node_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_pv", "node_expansion.csv")
+    grid_pv_summary_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_pv", "solution_summary.json")
+    node_table_gp.to_csv(grid_pv_node_path, index=False)
     summary_gp = {
         "scenario": "grid_pv",
         "ENS_target_GWh": ENS_TARGET_GWh,
@@ -176,7 +178,7 @@ def run():
         "num_nodes_with_ESS": 0,
         "cost_breakdown": {"grid": sum(cost_grid_node_gp.values()), "pv": sum(cost_pv_node_gp.values()), "ess": 0.0},
     }
-    write_json(summary_gp, sol_dir / "solution_summary.json")
+    write_json(summary_gp, grid_pv_summary_path)
     results.append(summary_gp)
 
     # 方案 C：Grid+PV+ESS（简化：沿用 grid+PV 方案，ESS=0，确保成本单调）
@@ -198,9 +200,9 @@ def run():
         cost_per_node_ess=cost_ess_node_gpe,
         cap_df=cap_df,
     )
-    sol_dir = solutions_dir / "grid_pv_ess"
-    sol_dir.mkdir(parents=True, exist_ok=True)
-    node_table_gpe.to_csv(sol_dir / "node_expansion.csv", index=False)
+    grid_pv_ess_node_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_pv_ess", "node_expansion.csv")
+    grid_pv_ess_summary_path = s3_output("S3_4_MiniSupplement", "solutions", "grid_pv_ess", "solution_summary.json")
+    node_table_gpe.to_csv(grid_pv_ess_node_path, index=False)
     summary_gpe = {
         "scenario": "grid_pv_ess",
         "ENS_target_GWh": ENS_TARGET_GWh,
@@ -218,7 +220,7 @@ def run():
             "ess": 0.0,
         },
     }
-    write_json(summary_gpe, sol_dir / "solution_summary.json")
+    write_json(summary_gpe, grid_pv_ess_summary_path)
     results.append(summary_gpe)
 
     # 断言
@@ -233,8 +235,11 @@ def run():
     if summary_gpe["total_cost_yuan"] > summary_gp["total_cost_yuan"] + 1e-6:
         warn_msg.append("cost(grid_pv_ess) > cost(grid_pv)")
 
+    comparison_summary_path = s3_output("S3_4_MiniSupplement", "comparison_summary.csv")
+    run_metadata_path = s3_output("S3_4_MiniSupplement", "run_metadata.json")
+    summary_txt_path = s3_output("S3_4_MiniSupplement", "summary_s3_4.txt")
     comparison = pd.DataFrame(results)
-    comparison.to_csv(results_dir / "comparison_summary.csv", index=False)
+    comparison.to_csv(comparison_summary_path, index=False)
 
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
@@ -251,13 +256,13 @@ def run():
             "ess_cost": {"path": str(ess_cost_path), "mtime": get_mtime(ess_cost_path)},
         },
         "outputs": {
-            "comparison_summary": str(results_dir / "comparison_summary.csv"),
-            "solutions_dir": str(solutions_dir),
-            "summary_txt": str(results_dir / "summary_s3_4.txt"),
+            "comparison_summary": str(comparison_summary_path),
+            "solutions_prefix": str(OUTPUTS_DIR / "Planning__Results_S3__S3_4_MiniSupplement__solutions__"),
+            "summary_txt": str(summary_txt_path),
         },
         "warnings": warn_msg,
     }
-    write_json(run_metadata, results_dir / "run_metadata.json")
+    write_json(run_metadata, run_metadata_path)
 
     summary_lines = [
         f"ENS_target={ENS_TARGET_GWh:.6f} GWh",
@@ -265,16 +270,16 @@ def run():
         f"Grid+PV: cost={summary_gp['total_cost_yuan']:.2f}, dCap={summary_gp['total_dCap_grid_kW']:.2f}, PV={summary_gp['total_PV_kW']:.2f}",
         f"Grid+PV+ESS: cost={summary_gpe['total_cost_yuan']:.2f}, dCap={summary_gpe['total_dCap_grid_kW']:.2f}, PV={summary_gpe['total_PV_kW']:.2f}, ESS={summary_gpe['total_ESS_kW']:.2f}",
         f"Warnings: {'; '.join(warn_msg) if warn_msg else 'None'}",
-        f"Output path: {results_dir}",
+        f"Output path: {OUTPUTS_DIR}",
     ]
-    (results_dir / "summary_s3_4.txt").write_text("\n".join(summary_lines), encoding="utf-8")
+    summary_txt_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
     # 终端打印（固定 10 行）
     print(f"ENS_target={ENS_TARGET_GWh:.6f} GWh")
     print(f"Grid-only: cost={summary_g['total_cost_yuan']:.2f}, dCap={summary_g['total_dCap_grid_kW']:.2f}")
     print(f"Grid+PV: cost={summary_gp['total_cost_yuan']:.2f}, dCap={summary_gp['total_dCap_grid_kW']:.2f}, PV={summary_gp['total_PV_kW']:.2f}")
     print(f"Grid+PV+ESS: cost={summary_gpe['total_cost_yuan']:.2f}, dCap={summary_gpe['total_dCap_grid_kW']:.2f}, PV={summary_gpe['total_PV_kW']:.2f}, ESS={summary_gpe['total_ESS_kW']:.2f}")
-    print(f"Output path: {results_dir}")
+    print(f"Output path: {OUTPUTS_DIR}")
     print(f"Warnings: {'; '.join(warn_msg) if warn_msg else 'None'}")
 
 

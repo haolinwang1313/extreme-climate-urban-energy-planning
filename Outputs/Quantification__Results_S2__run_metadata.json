@@ -1,0 +1,32 @@
+{
+  "run_time": "2025-12-15T23:23:54.559790",
+  "git_commit": "unknown",
+  "capacity": {
+    "path": "/home/dogtoree/Paper06/Data/A_BaselineInputs/node_grid_connection.csv",
+    "mtime": "2025-12-15T19:16:14.358378",
+    "field": "P_grid_existing_kW",
+    "nodes": 100
+  },
+  "inputs": {
+    "heatwave_2013": {
+      "load_path": "/home/dogtoree/Paper06/Data/C_HourlyClimate/scenario_load_heatwave_2013.parquet",
+      "load_mtime": "2025-12-15T23:23:46.712609",
+      "hours": 8760
+    },
+    "coldspell_2018": {
+      "load_path": "/home/dogtoree/Paper06/Data/C_HourlyClimate/scenario_load_coldspell_2018.parquet",
+      "load_mtime": "2025-12-15T23:23:46.960610",
+      "hours": 8760
+    }
+  },
+  "outputs": {
+    "ens_hourly": [
+      "/home/dogtoree/Paper06/Outputs/Quantification____Results_S2__ens_hourly_heatwave_2013.parquet",
+      "/home/dogtoree/Paper06/Outputs/Quantification____Results_S2__ens_hourly_coldspell_2018.parquet"
+    ],
+    "ens_summary": [
+      "/home/dogtoree/Paper06/Outputs/Quantification____Results_S2__ens_summary_heatwave_2013.csv",
+      "/home/dogtoree/Paper06/Outputs/Quantification____Results_S2__ens_summary_coldspell_2018.csv"
+    ]
+  }
+}
