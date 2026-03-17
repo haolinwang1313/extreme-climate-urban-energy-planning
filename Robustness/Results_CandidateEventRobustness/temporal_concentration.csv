@@ -1,0 +1,7 @@
+event_id,hazard,positive_hours_count,top10pct_hours_count,share_top10pct_hours,share_top3days
+CS_Alt_C1,coldspell,0,0,0.0,0.0
+CS_Alt_C2,coldspell,0,0,0.0,0.0
+CS_Baseline,coldspell,0,0,0.0,0.0
+HW_Alt_H1,heatwave,7,1,0.5661579341098771,1.0
+HW_Alt_H2,heatwave,5,1,0.44285426708692943,1.0
+HW_Baseline,heatwave,33,4,0.41888533562124847,0.9116932564294864

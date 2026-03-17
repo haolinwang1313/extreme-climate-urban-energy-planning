@@ -1,0 +1,7 @@
+event_id,hazard,total_ENS_GWh,nonzero_hours,nonzero_days,peak_hourly_ENS_MW,peak_hour_timestamp,affected_nodes,top20_share,nodes_for_80pct
+CS_Alt_C1,coldspell,0.0,0,0,0.0,,0,0.0,0
+CS_Alt_C2,coldspell,0.0,0,0,0.0,,0,0.0,0
+CS_Baseline,coldspell,0.0,0,0,0.0,,0,0.0,0
+HW_Alt_H1,heatwave,0.27120152376163786,7,3,153.54289442033965,2017-07-24 15:00:00,98,0.5843010292767078,37
+HW_Alt_H2,heatwave,0.41296638218636944,5,3,182.88392451468545,2017-07-11 14:00:00,100,0.5268027835121881,41
+HW_Baseline,heatwave,5.577211512467246,33,8,653.4353941198859,2017-08-15 14:00:00,100,0.45240145522333747,46

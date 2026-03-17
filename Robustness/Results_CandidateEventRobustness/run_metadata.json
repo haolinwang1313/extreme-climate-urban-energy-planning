@@ -1,0 +1,32 @@
+{
+  "run_time": "2026-03-17T22:30:00.236077",
+  "git_commit": "a086fb9c33b77bf9220672f1ff9bb6b3766c6a4f",
+  "base_year_for_hourly_load": 2017,
+  "selection_rules": {
+    "baseline": "longest contiguous threshold-exceedance segment",
+    "alternative_1": "second longest contiguous threshold-exceedance segment",
+    "alternative_2": "highest mean_exceedance_degC segment not already selected"
+  },
+  "thresholds_degC": {
+    "t_max_p95": 15.2300048828125,
+    "t_min_p05": -15.055491638183593
+  },
+  "inputs": {
+    "daily_climate": "/home/dogtoree/Paper06/Data/B_ResilienceScenarios/xinwu_daily_climate_without_wind.parquet",
+    "baseline_hourly_load": "/home/dogtoree/Paper06/Data/A_BaselineInputs/xinwu_nodes_energy_hourly.parquet",
+    "grid_capacity": "/home/dogtoree/Paper06/Data/A_BaselineInputs/node_grid_connection.csv",
+    "heatwave_factors": "/home/dogtoree/Paper06/Data/B_ResilienceScenarios/heatwave_2013/load_pv_factors.parquet",
+    "coldspell_factors": "/home/dogtoree/Paper06/Data/B_ResilienceScenarios/coldspell_2018/load_pv_factors.parquet"
+  },
+  "outputs": {
+    "candidate_events_all": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/candidate_events_all.csv",
+    "selected_events": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/selected_events.csv",
+    "ens_system_metrics": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/ens_system_metrics.csv",
+    "heatwave_node_stability": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/heatwave_node_stability.csv",
+    "heatwave_top5_node_details": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/heatwave_top5_node_details.csv",
+    "temporal_concentration": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/temporal_concentration.csv",
+    "system_hourly_ens": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/system_hourly_ens.csv",
+    "node_ens_rankings": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/node_ens_rankings.csv",
+    "summary": "/home/dogtoree/Paper06/Robustness/Results_CandidateEventRobustness/summary.txt"
+  }
+}

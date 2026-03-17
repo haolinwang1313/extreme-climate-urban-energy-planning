@@ -1,0 +1,28 @@
+Candidate-event ENS robustness summary
+Run time: 2026-03-17T22:30:00.234524
+
+Selected events:
+- HW_Baseline (heatwave): 2013-08-04 to 2013-08-15, duration=12 d, mean_exceedance=1.882 degC, max_exceedance=3.385 degC
+- HW_Alt_H1 (heatwave): 2013-07-23 to 2013-08-01, duration=10 d, mean_exceedance=1.186 degC, max_exceedance=1.838 degC
+- HW_Alt_H2 (heatwave): 2013-07-09 to 2013-07-11, duration=3 d, mean_exceedance=1.011 degC, max_exceedance=1.668 degC
+- CS_Baseline (coldspell): 2018-02-03 to 2018-02-08, duration=6 d, mean_exceedance=2.112 degC, max_exceedance=3.040 degC
+- CS_Alt_C1 (coldspell): 2018-01-29 to 2018-02-01, duration=4 d, mean_exceedance=3.131 degC, max_exceedance=6.053 degC
+- CS_Alt_C2 (coldspell): 2018-01-11 to 2018-01-13, duration=3 d, mean_exceedance=3.328 degC, max_exceedance=3.910 degC
+
+System ENS findings:
+- Heatwave ENS range: 0.271202 to 5.577212 GWh
+- Coldspell ENS range: 0.000000 to 0.000000 GWh
+- Heatwave always exceeds coldspell: True
+
+Heatwave node-pattern stability:
+- Top5 overlap vs baseline: HW_Alt_H1=4, HW_Alt_H2=4
+- Spearman rank correlation vs baseline: HW_Alt_H1=0.905, HW_Alt_H2=0.965
+
+Heatwave temporal concentration:
+- share_top10pct_hours range: 0.419 to 0.566
+- share_top3days range: 0.912 to 1.000
+
+Interpretation:
+- Candidate-event selection changes ENS magnitude substantially.
+- Under the current assumptions, all selected coldspell candidates remain at zero ENS.
+- When ENS occurs under heatwave candidates, it remains concentrated in a limited number of hours and nodes.

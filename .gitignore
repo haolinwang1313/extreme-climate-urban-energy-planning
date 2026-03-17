@@ -1,4 +1,6 @@
 *.parquet
+__pycache__/
+*.pyc
 Worklogs/
 findings.md
 progress.md
