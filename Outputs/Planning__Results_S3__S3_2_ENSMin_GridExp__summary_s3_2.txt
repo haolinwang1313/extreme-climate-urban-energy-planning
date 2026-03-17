@@ -1,7 +1,0 @@
-baseline ENS_total_GWh=9.236339
-min ENS_total_GWh=0.000000
-ENS reduction=9.236339
-total dCap kW=653875.55
-num nodes expanded=100
-max dCap: node=k100_0029, value=19834.14
-solver status=Optimal (analytical)

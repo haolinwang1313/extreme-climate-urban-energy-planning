@@ -1,7 +1,0 @@
-CF global min/mean/max: 0.0000/0.1663/0.9600
-CF p10/p50/p90: 0.0000/0.0007/0.6104
-#critical hours: 20, sample: ['2017-08-15 14:00:00', '2017-08-14 14:00:00', '2017-08-15 15:00:00', '2017-08-13 14:00:00', '2017-07-16 15:00:00', '2017-08-13 15:00:00', '2017-07-16 14:00:00', '2017-08-14 15:00:00', '2017-07-15 15:00:00', '2017-07-15 14:00:00']
-CF critical min/mean/max: 0.2485/0.5128/0.7849
-PV potential credit (kW): 2655255.99
-diagnosis_flag: CF_OK_ECON_DOMINATED
-note: PV CF is decent; zero PV likely due to economics/previous setup.

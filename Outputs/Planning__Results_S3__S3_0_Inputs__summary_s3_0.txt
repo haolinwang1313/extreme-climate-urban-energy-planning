@@ -1,7 +1,0 @@
-Top-5 node peaks (Pmax, time, Cap_existing, margin):
-k100_0029: Pmax=131722.64, time=2017-08-15 14:00:00, Cap_exist=111888.50, margin=-19834.14
-k100_0003: Pmax=127417.17, time=2017-08-15 14:00:00, Cap_exist=108092.80, margin=-19324.37
-k100_0035: Pmax=125220.67, time=2017-08-15 14:00:00, Cap_exist=106174.27, margin=-19046.41
-k100_0009: Pmax=122346.98, time=2017-08-15 14:00:00, Cap_exist=103723.64, margin=-18623.34
-k100_0084: Pmax=120212.02, time=2017-08-15 14:00:00, Cap_exist=102896.14, margin=-17315.88
-System peak load: 4504697.00 kW at 2017-08-15 14:00:00

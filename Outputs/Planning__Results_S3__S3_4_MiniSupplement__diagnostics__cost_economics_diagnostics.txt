@@ -1,7 +1,0 @@
-Grid expansion cost (grid_connection_cost_yuan_per_kW) [¥/kW]: min=800.00, mean=800.00, max=800.00
-PV cost base [¥/kW]: 5000.00
-ESS cost base (power) [¥/kW]: 700.00
-CF_critical_mean: 0.5128
-PV cost threshold [¥/kW] = grid_mean / CF_critical = 1560.11
-pv_economic: False
-Conclusion: PV cost exceeds grid/CF threshold; PV likely not economic vs grid expansion.

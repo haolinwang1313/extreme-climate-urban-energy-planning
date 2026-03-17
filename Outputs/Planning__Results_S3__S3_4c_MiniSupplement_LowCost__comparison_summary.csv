@@ -1,4 +1,0 @@
-scenario,ENS_target_GWh,ENS_achieved_GWh,total_cost_yuan,total_dCap_grid_kW,total_PV_kW,total_ESS_kW,num_nodes_with_dCap,num_nodes_with_PV,num_nodes_with_ESS,cost_breakdown
-grid_only,0.9236339,0.922619967619896,3.5131456e+08,439143.38,0.0,0.0,100,0,0,"{'grid': np.float32(3.5131456e+08), 'pv': 0.0, 'ess': 0.0}"
-grid_pv,0.9236339,0.922619967619896,3.5131456e+08,439143.38,0.0,0.0,100,0,0,"{'grid': np.float64(351314656.64520264), 'pv': 0.0, 'ess': 0.0}"
-grid_pv_ess,0.9236339,0.922619967619896,3.5131456e+08,439143.38,0.0,0.0,100,0,0,"{'grid': np.float64(351314656.64520264), 'pv': 0.0, 'ess': 0.0}"

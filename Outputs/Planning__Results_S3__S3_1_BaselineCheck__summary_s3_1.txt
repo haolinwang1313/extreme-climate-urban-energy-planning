@@ -1,5 +1,0 @@
-S3 ENS_total_GWh=9.236339, ENS_peak_kW=19834.14, peak_time=2017-08-15 14:00:00, peak_node=k100_0029
-S2 ENS_total_GWh=9.236339
-abs diff=0.000000e+00, pass_tol=True
-Top1 node: k100_0003 ENS_GWh=0.281539
-Top1 hour: 2017-08-15 14:00:00 ENS_kW_system=653435.39

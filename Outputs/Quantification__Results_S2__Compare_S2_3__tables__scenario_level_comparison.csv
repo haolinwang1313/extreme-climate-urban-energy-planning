@@ -1,4 +1,0 @@
-scenario,ENS_total_GWh,ENS_peak_kW,ENS_peak_time,ENS_peak_node,ENS_total_GWh_ratio,ENS_total_GWh_diff,ENS_peak_kW_ratio,ENS_peak_kW_diff
-heatwave,9.23633928175129,19834.140625,2017-08-15 14:00:00,k100_0029,,,,
-coldspell,0.0,0.0,2017-01-01 00:00:00,k100_0017,,,,
-heatwave_vs_coldspell,,,,,,9.23633928175129,,19834.140625
