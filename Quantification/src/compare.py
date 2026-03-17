@@ -10,9 +10,9 @@ import pandas as pd
 @dataclass
 class ScenarioENS:
     name: str
-    df: pd.DataFrame  # columns: timestamp, node_id, ENS_kW
-    system_ens_t: pd.Series  # index timestamp, values kW
-    node_ens_n: pd.Series  # index node_id, values kW
+    df: pd.DataFrame                                       
+    system_ens_t: pd.Series                              
+    node_ens_n: pd.Series                            
     total_gwh: float
     peak_kw: float
     peak_time: pd.Timestamp
@@ -157,7 +157,7 @@ def overlap_and_jaccard(set_a: List, set_b: List) -> Tuple[int, float]:
 
 
 def compare_key_metrics(a: ScenarioENS, b: ScenarioENS) -> Dict:
-    # A. 场景级严重度
+               
     severity = {
         "heatwave_ENS_total_GWh": a.total_gwh,
         "coldspell_ENS_total_GWh": b.total_gwh,
@@ -171,7 +171,7 @@ def compare_key_metrics(a: ScenarioENS, b: ScenarioENS) -> Dict:
         "ENS_total_diff_GWh": a.total_gwh - b.total_gwh,
     }
 
-    # B. 时间集中度
+              
     temp_a = temporal_concentration(a)
     temp_b = temporal_concentration(b)
     temporal = {
@@ -185,7 +185,7 @@ def compare_key_metrics(a: ScenarioENS, b: ScenarioENS) -> Dict:
         "coldspell_ENS_hours_positive": int(temp_b["ENS_hours_positive"]),
     }
 
-    # C. 空间集中度
+              
     spat_a = spatial_concentration(a)
     spat_b = spatial_concentration(b)
     spatial = {
@@ -199,14 +199,14 @@ def compare_key_metrics(a: ScenarioENS, b: ScenarioENS) -> Dict:
         "coldspell_ENS_nodes_positive": int(spat_b["ENS_nodes_positive"]),
     }
 
-    # D. 脆弱节点一致性
+                
     a_top10_nodes = list(a.node_ens_n.sort_values(ascending=False).head(10).index)
     b_top10_nodes = list(b.node_ens_n.sort_values(ascending=False).head(10).index)
     a_top20_nodes = list(a.node_ens_n.sort_values(ascending=False).head(20).index)
     b_top20_nodes = list(b.node_ens_n.sort_values(ascending=False).head(20).index)
     overlap10, j10 = overlap_and_jaccard(a_top10_nodes, b_top10_nodes)
     overlap20, j20 = overlap_and_jaccard(a_top20_nodes, b_top20_nodes)
-    # Spearman 相关
+                 
     all_nodes = sorted(set(a.node_ens_n.index) | set(b.node_ens_n.index))
     a_vec = pd.Series(a.node_ens_n, index=all_nodes).fillna(0.0)
     b_vec = pd.Series(b.node_ens_n, index=all_nodes).fillna(0.0)
@@ -220,7 +220,7 @@ def compare_key_metrics(a: ScenarioENS, b: ScenarioENS) -> Dict:
         "spearman_node_ENS": spearman,
     }
 
-    # E. 极端时刻一致性
+                
     a_top10_hours = list(a.system_ens_t.sort_values(ascending=False).head(10).index)
     b_top10_hours = list(b.system_ens_t.sort_values(ascending=False).head(10).index)
     overlap_hours, j_hours = overlap_and_jaccard(a_top10_hours, b_top10_hours)
@@ -245,7 +245,6 @@ def safe_div(a: float, b: float) -> float:
 
 
 def spearman_corr(a: pd.Series, b: pd.Series) -> float:
-    """简易 Spearman 相关实现，避免 SciPy 依赖。"""
     a_rank = a.rank(method="average")
     b_rank = b.rank(method="average")
     if a_rank.std(ddof=0) == 0 or b_rank.std(ddof=0) == 0:

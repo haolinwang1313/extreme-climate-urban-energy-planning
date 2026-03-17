@@ -5,14 +5,14 @@ import pandas as pd
 import datetime as dt
 import subprocess
 
-# 路径
+    
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, read_json, write_json, get_mtime  # noqa: E402
+from src.io import read_parquet, read_csv, read_json, write_json, get_mtime              
 
 
 def s3_output(*parts: str) -> Path:
@@ -47,7 +47,7 @@ def main():
     pot_df = read_parquet(pot_path)
 
     cf_df = read_csv(cf_path)
-    # 对齐 CF（按行序）到 8760
+                      
     cf_vals = cf_df.sort_values(cf_df.columns[0]).iloc[:, 1].values
     if len(cf_vals) != load_df["timestamp"].nunique():
         raise ValueError("PV CF 长度与负荷小时数不一致")
@@ -61,7 +61,7 @@ def main():
         "p90": float(np.quantile(cf_vals, 0.9)),
     }
 
-    # 关键小时
+          
     if ens_path.exists():
         ens_df = read_parquet(ens_path)
         ens_df["timestamp"] = pd.to_datetime(ens_df["timestamp"])
@@ -79,7 +79,7 @@ def main():
     critical_hours = len(critical_ts)
     critical_sample = [str(t) for t in critical_ts[:10]]
 
-    # 关键小时 CF
+             
     ts_order = load_df["timestamp"].drop_duplicates().sort_values().reset_index(drop=True)
     ts_to_idx = {ts: i for i, ts in enumerate(ts_order)}
     critical_idx = [ts_to_idx[t] for t in critical_ts if t in ts_to_idx]
@@ -90,11 +90,11 @@ def main():
         "max": float(cf_critical_vals.max()) if len(cf_critical_vals) > 0 else float("nan"),
     }
 
-    # 潜在削峰上界
+            
     pv_potential = pot_df["PV_potential_kW"].sum() if "PV_potential_kW" in pot_df.columns else 0.0
     pv_potential_credit = pv_potential * (cf_critical["mean"] if not np.isnan(cf_critical["mean"]) else 0.0)
 
-    # 诊断标志
+          
     if cf_global["max"] < 0.01 or cf_global["mean"] < 0.01 or cf_critical["mean"] < 0.01:
         diagnosis_flag = "CF_INVALID"
         note = "PV CF near zero globally or at critical hours."
@@ -131,7 +131,7 @@ def main():
     ]
     diag_txt_path.write_text("\n".join(txt_lines), encoding="utf-8")
 
-    # 终端打印（固定 8 行）
+                  
     print(f"CF global min/mean/max: {cf_global['min']:.4f}/{cf_global['mean']:.4f}/{cf_global['max']:.4f}")
     print(f"#critical hours: {critical_hours}")
     print(f"CF at critical mean: {cf_critical.get('mean', float('nan')):.4f}")

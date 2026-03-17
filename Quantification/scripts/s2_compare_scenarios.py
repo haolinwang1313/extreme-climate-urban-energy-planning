@@ -7,15 +7,15 @@ from typing import Dict
 import pandas as pd
 import numpy as np
 
-# 加入 Quantification 根目录，使用 src.*
+                                
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, write_json, get_mtime  # noqa: E402
-from src.compare import (  # noqa: E402
+from src.io import read_parquet, read_csv, write_json, get_mtime              
+from src.compare import (              
     prepare_scenario,
     scenario_level_comparison,
     temporal_concentration,
@@ -24,7 +24,7 @@ from src.compare import (  # noqa: E402
     top_hours_comparison,
     compare_key_metrics,
 )
-from src.report import save_metrics_json  # noqa: E402
+from src.report import save_metrics_json              
 
 
 def get_git_commit(base_dir: Path) -> str:
@@ -46,27 +46,27 @@ def s2_output(*parts: str) -> Path:
 
 
 def assert_consistency(df_h: pd.DataFrame, df_c: pd.DataFrame, summary_h: pd.DataFrame, summary_c: pd.DataFrame):
-    # 行数
+        
     expected_rows = 8760 * 100
     assert len(df_h) == expected_rows, f"heatwave 行数不符 {len(df_h)} != {expected_rows}"
     assert len(df_c) == expected_rows, f"coldspell 行数不符 {len(df_c)} != {expected_rows}"
-    # 集合一致
+          
     df_h["timestamp"] = pd.to_datetime(df_h["timestamp"])
     df_c["timestamp"] = pd.to_datetime(df_c["timestamp"])
     assert set(df_h["timestamp"]) == set(df_c["timestamp"]), "timestamp 集合不一致"
     assert set(df_h["node_id"]) == set(df_c["node_id"]), "node_id 集合不一致"
-    # 非负与有限
+           
     for name, df in [("heatwave", df_h), ("coldspell", df_c)]:
         if not pd.api.types.is_numeric_dtype(df["ENS_kW"]):
             raise ValueError(f"{name}: ENS_kW 非数值类型")
         if not pd.Series(pd.notna(df["ENS_kW"])).all():
             raise ValueError(f"{name}: ENS_kW 存在 NaN")
-        if not pd.Series(np.isfinite(df["ENS_kW"])).all():  # type: ignore
+        if not pd.Series(np.isfinite(df["ENS_kW"])).all():                
             raise ValueError(f"{name}: ENS_kW 存在 inf")
         if (df["ENS_kW"] < 0).any():
             raise ValueError(f"{name}: ENS_kW 存在负值")
 
-    # 总量一致性（与 summary 对比）
+                         
     def summary_total(summary_df: pd.DataFrame) -> float:
         row = summary_df.loc[summary_df["type"] == "scenario_summary"].iloc[0]
         return float(row["ENS_total_GWh"])
@@ -80,7 +80,7 @@ def assert_consistency(df_h: pd.DataFrame, df_c: pd.DataFrame, summary_h: pd.Dat
 def main() -> None:
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 输入文件
+          
     ens_files = {
         "heatwave": s2_output("ens_hourly_heatwave_2013.parquet"),
         "coldspell": s2_output("ens_hourly_coldspell_2018.parquet"),
@@ -97,18 +97,18 @@ def main() -> None:
 
     assert_consistency(df_h, df_c, summary_h, summary_c)
 
-    # 准备场景对象
+            
     scenario_h = prepare_scenario("heatwave", df_h)
     scenario_c = prepare_scenario("coldspell", df_c)
 
-    # 计算对比指标
+            
     scenario_cmp = scenario_level_comparison(scenario_h, scenario_c)
     temporal_df = pd.DataFrame([temporal_concentration(scenario_h), temporal_concentration(scenario_c)])
     spatial_df = pd.DataFrame([spatial_concentration(scenario_h), spatial_concentration(scenario_c)])
     top_nodes_df = top_nodes_comparison(scenario_h, scenario_c, top_n=20)
     top_hours_df = top_hours_comparison(scenario_h, scenario_c, top_n=20)
 
-    # 保存表格
+          
     tables = {
         "scenario_level_comparison": scenario_cmp,
         "temporal_concentration": temporal_df,
@@ -120,12 +120,12 @@ def main() -> None:
     for name, df in tables.items():
         df.to_csv(table_paths[name], index=False)
 
-    # JSON 核心指标
+               
     metrics = compare_key_metrics(scenario_h, scenario_c)
     metrics_path = s2_output("Compare_S2_3", "s2_3_key_metrics.json")
     save_metrics_json(metrics, metrics_path)
 
-    # 运行元数据
+           
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
         "git_commit": get_git_commit(BASE_DIR.parent),
@@ -154,11 +154,11 @@ def main() -> None:
     }
     write_json(run_metadata, s2_output("Compare_S2_3", "run_metadata.json"))
 
-    # 论文主线摘要（固定 8 行）
+                    
     print(f"heatwave: ENS_total_GWh={scenario_h.total_gwh:.4f}, ENS_peak_kW={scenario_h.peak_kw:.2f}, peak_time={scenario_h.peak_time}, peak_node={scenario_h.peak_node}")
     print(f"coldspell: ENS_total_GWh={scenario_c.total_gwh:.4f}, ENS_peak_kW={scenario_c.peak_kw:.2f}, peak_time={scenario_c.peak_time}, peak_node={scenario_c.peak_node}")
 
-    # Jaccard 与重叠
+                 
     top_nodes_heat = list(scenario_h.node_ens_n.sort_values(ascending=False).head(10).index)
     top_nodes_cold = list(scenario_c.node_ens_n.sort_values(ascending=False).head(10).index)
     top_hours_heat = list(scenario_h.system_ens_t.sort_values(ascending=False).head(10).index)

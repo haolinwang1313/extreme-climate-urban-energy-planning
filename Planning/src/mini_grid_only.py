@@ -29,7 +29,7 @@ def build_grid_segments(deficits: pd.Series, add_max: float, cost_per_kw: float)
                 "m": m,
                 "reduction_capacity": reduction_capacity,
                 "cost_per_reduction": cost_per_reduction,
-                "node_id": None,  # fill later
+                "node_id": None,              
                 "type": "grid",
             }
         )
@@ -68,12 +68,12 @@ def solve_grid_only(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame, c
         if take < seg["reduction_capacity"] - 1e-9:
             break
 
-    # clamp
+           
     for n in dcap:
         if dcap[n] > add_map[n]:
             dcap[n] = add_map[n]
 
-    # 计算剩余 ENS
+              
     node_ens_after = {}
     for n, deficits in deficits_dict.items():
         node_ens_after[n] = float(np.maximum(0, deficits - dcap[n]).sum())

@@ -6,15 +6,15 @@ import datetime as dt
 import subprocess
 import json
 
-# 路径设置
+      
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, write_parquet, write_json  # noqa: E402
-from src.baseline_ens import compute_baseline_ens, summarize_ens  # noqa: E402
+from src.io import read_parquet, read_csv, write_parquet, write_json              
+from src.baseline_ens import compute_baseline_ens, summarize_ens              
 
 
 def s3_output(*parts: str) -> Path:
@@ -42,20 +42,20 @@ def get_git_commit(repo_dir: Path) -> str:
 def main():
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 输入
+        
     load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
     cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
     s2_summary_path = s2_output("ens_summary_heatwave_2013.csv")
-    # 可选 S2 hourly
+                  
     s2_hourly_path = s2_output("ens_hourly_heatwave_2013.parquet")
 
     load_df = read_parquet(load_path)
     cap_df = read_parquet(cap_path)[["node_id", "Cap_grid_existing_kW"]]
 
-    # 计算 ENS
+            
     ens_df = compute_baseline_ens(load_df, cap_df)
 
-    # 断言行数、非负、集合一致
+                  
     expected_rows = 8760 * 100
     assert len(ens_df) == expected_rows, f"行数不符 {len(ens_df)} != {expected_rows}"
     if not np.isfinite(ens_df["ENS_kW"]).all():
@@ -65,10 +65,10 @@ def main():
     assert set(ens_df["node_id"]) == set(load_df["node_id"]), "node_id 集合不一致"
     assert set(pd.to_datetime(ens_df["timestamp"])) == set(pd.to_datetime(load_df["timestamp"])), "timestamp 集合不一致"
 
-    # 汇总
+        
     scenario_summary, top_nodes, top_hours = summarize_ens(ens_df)
 
-    # 写输出
+         
     ens_hourly_path = s3_output("S3_1_BaselineCheck", "ens_hourly_heatwave_baseline.parquet")
     ens_summary_path = s3_output("S3_1_BaselineCheck", "ens_summary_heatwave_baseline.csv")
     crosscheck_path = s3_output("S3_1_BaselineCheck", "crosscheck_with_S2.json")
@@ -78,14 +78,14 @@ def main():
     summary_df = pd.concat([scenario_summary, top_nodes, top_hours], ignore_index=True)
     summary_df.to_csv(ens_summary_path, index=False)
 
-    # cross-check 与 S2
+                      
     s2_summary = read_csv(s2_summary_path)
     s2_total = float(s2_summary.loc[s2_summary["type"] == "scenario_summary", "ENS_total_GWh"].iloc[0])
     s3_total = float(scenario_summary["ENS_total_GWh"].iloc[0])
     abs_diff = abs(s3_total - s2_total)
     pass_tol = abs_diff <= 1e-6
 
-    # 峰值对比（强一致性）
+                
     s2_peak_row = s2_summary.loc[s2_summary["type"] == "scenario_summary"].iloc[0]
     s2_peak_kW = float(s2_peak_row["ENS_peak_kW"])
     s2_peak_time = str(s2_peak_row["ENS_peak_time"])
@@ -114,7 +114,7 @@ def main():
     }
     write_json(cross, crosscheck_path)
 
-    # 运行元数据
+           
     outputs = {
         "ens_hourly": str(ens_hourly_path),
         "ens_summary": str(ens_summary_path),
@@ -133,7 +133,7 @@ def main():
     }
     write_json(run_metadata, run_metadata_path)
 
-    # summary txt
+                 
     summary_lines = [
         f"S3 ENS_total_GWh={s3_total:.6f}, ENS_peak_kW={s3_peak_kW:.2f}, peak_time={s3_peak_time}, peak_node={s3_peak_node}",
         f"S2 ENS_total_GWh={s2_total:.6f}",
@@ -143,7 +143,7 @@ def main():
     ]
     summary_txt_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
-    # 终端 6 行
+            
     print(f"S3 baseline ENS_total_GWh={s3_total:.6f}, ENS_peak_kW={s3_peak_kW:.2f}, peak_time={s3_peak_time}, peak_node={s3_peak_node}")
     print(f"S2 ENS_total_GWh={s2_total:.6f}")
     print(f"abs diff={abs_diff:.6e}")

@@ -2,12 +2,6 @@ import pandas as pd
 
 
 def build_summary(df_ens: pd.DataFrame, scenario: str) -> pd.DataFrame:
-    """
-    基于逐时逐节点 ENS 结果生成汇总表，包含：
-    - scenario_summary 一行
-    - top_node 前 20 行
-    - top_hour 前 20 行
-    """
     ENS_total_kWh = df_ens["ENS_kW"].sum()
     ENS_total_GWh = ENS_total_kWh / 1e6
     peak_idx = df_ens["ENS_kW"].idxmax()
@@ -16,7 +10,7 @@ def build_summary(df_ens: pd.DataFrame, scenario: str) -> pd.DataFrame:
     ENS_peak_time = peak_row["timestamp"]
     peak_node = peak_row["node_id"]
 
-    # 节点聚合
+          
     node_agg = (
         df_ens.groupby("node_id")
         .agg(ENS_kWh=("ENS_kW", "sum"), ENS_peak_kW=("ENS_kW", "max"))
@@ -25,7 +19,7 @@ def build_summary(df_ens: pd.DataFrame, scenario: str) -> pd.DataFrame:
     node_agg["ENS_GWh"] = node_agg["ENS_kWh"] / 1e6
     top_nodes = node_agg.sort_values("ENS_kWh", ascending=False).head(20)
 
-    # 时间聚合
+          
     time_agg = (
         df_ens.groupby("timestamp")
         .agg(ENS_total_kW=("ENS_kW", "sum"))

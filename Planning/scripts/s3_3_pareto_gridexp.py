@@ -5,16 +5,16 @@ import numpy as np
 import datetime as dt
 import subprocess
 
-# 路径设置
+      
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, write_json, get_mtime  # noqa: E402
-from src.cost_model import load_expansion_costs  # noqa: E402
-from src.pareto_gridexp import (  # noqa: E402
+from src.io import read_parquet, write_json, get_mtime              
+from src.cost_model import load_expansion_costs              
+from src.pareto_gridexp import (              
     compute_baseline_deficits,
     build_all_segments,
     allocate_to_target,
@@ -44,7 +44,7 @@ def get_git_commit(repo_dir: Path) -> str:
 def main():
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 输入
+        
     load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
     cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
     conn_path = REPO_DIR / "Data" / "A_BaselineInputs" / "node_grid_connection.csv"
@@ -53,19 +53,19 @@ def main():
     load_df = read_parquet(load_path)
     cap_df = read_parquet(cap_path)[["node_id", "Cap_grid_existing_kW", "Cap_grid_add_max_kW"]]
 
-    # 成本模型
+          
     cost_df, cost_model_info = load_expansion_costs(conn_path, limits_path, nodes=cap_df["node_id"])
 
-    # 基线缺口
+          
     deficits_dict, baseline_node_kWh, _ = compute_baseline_deficits(load_df, cap_df)
     zero_dcap = {n: 0.0 for n in cap_df["node_id"]}
     baseline_node_kWh, baseline_total_kWh = compute_ens_after(deficits_dict, zero_dcap)
     baseline_total_GWh = baseline_total_kWh / 1e6
 
-    # ENS targets
-    targets_kWh = [baseline_total_kWh * (1 - i / 9) for i in range(10)]  # eps00..09
+                 
+    targets_kWh = [baseline_total_kWh * (1 - i / 9) for i in range(10)]             
 
-    # 段集
+        
     segments = build_all_segments(deficits_dict, cap_df, cost_df)
     add_map = cap_df.set_index("node_id")["Cap_grid_add_max_kW"].to_dict()
 
@@ -78,16 +78,16 @@ def main():
         eps_id = f"eps_{i:02d}"
         dcap, ens_achieved_kWh = allocate_to_target(segments, baseline_total_kWh, target_kWh, add_map)
         node_ens_after, ENS_total_kWh_after = compute_ens_after(deficits_dict, dcap)
-        # 断言
+            
         if ENS_total_kWh_after - target_kWh > 1e-1:
             raise AssertionError(f"{eps_id}: ENS 未满足目标")
-        # dCap bounds
+                     
         cap_bounds = cap_df.set_index("node_id")["Cap_grid_add_max_kW"]
         dcap_series = pd.Series(dcap)
         if ((dcap_series < -1e-6) | (dcap_series - cap_bounds > 1e-6)).any():
             raise AssertionError(f"{eps_id}: dCap 越界")
 
-        # 成本
+            
         cost_map = cost_df.set_index("node_id")["cost_yuan_per_kW"]
         cost_per_node = dcap_series * cost_map
         total_cost = cost_per_node.sum()
@@ -109,7 +109,7 @@ def main():
             }
         )
 
-        # 保存方案
+              
         node_expansion_path = s3_output("S3_3_Pareto_GridExp", "solutions", eps_id, "node_expansion.csv")
         solution_summary_path = s3_output("S3_3_Pareto_GridExp", "solutions", eps_id, "solution_summary.json")
         node_expansion = pd.DataFrame(
@@ -142,11 +142,11 @@ def main():
         cost_list.append(total_cost)
         summaries.append(solution_summary)
 
-    # 单调性检查
+           
     mono_ens = ensure_monotonic(ens_list, nonincreasing=True)
     mono_cost = ensure_monotonic(cost_list, nonincreasing=False)
 
-    # eps_09 零 ENS 检查
+                     
     zero_feasible = ens_list[-1] <= 1e-9
     if not zero_feasible:
         raise AssertionError("add_max 不足以清零 ENS（eps_09 未到 0）")
@@ -157,7 +157,7 @@ def main():
     pareto_df = pd.DataFrame(pareto_rows)
     pareto_df.to_csv(pareto_curve_path, index=False)
 
-    # 运行元数据
+           
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
         "git_commit": get_git_commit(REPO_DIR),
@@ -177,7 +177,7 @@ def main():
     }
     write_json(run_metadata, run_metadata_path)
 
-    # summary txt
+                 
     lines = [
         f"baseline ENS_GWh={baseline_total_GWh:.6f}",
         f"cost model used={cost_model_info}",
@@ -191,7 +191,7 @@ def main():
     lines.append(f"output path: {OUTPUTS_DIR}")
     summary_txt_path.write_text("\n".join(lines), encoding="utf-8")
 
-    # 终端打印（固定 12 行）
+                   
     for l in lines:
         print(l)
 

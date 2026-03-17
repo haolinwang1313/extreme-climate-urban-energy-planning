@@ -166,7 +166,7 @@ def solve_grid_pv_ess(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame,
         if take < seg["reduction_capacity"] - 1e-9:
             break
 
-    # clamp
+           
     for n in dcap:
         if dcap[n] > add_map[n]:
             dcap[n] = add_map[n]
@@ -181,7 +181,7 @@ def solve_grid_pv_ess(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame,
     for n, deficits in deficits_dict.items():
         cf = cf_series
         deficit_after_pv = np.maximum(0, deficits.values - pv_cap[n] * cf)
-        # ESS 仅作用于 top20 缺口小时
+                             
         ess_effect = np.zeros_like(deficit_after_pv)
         ess_effect[top20_idx] = ess_cap[n]
         deficit_after = np.maximum(0, deficit_after_pv - ess_effect)

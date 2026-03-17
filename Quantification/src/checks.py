@@ -3,7 +3,6 @@ import pandas as pd
 
 
 def check_ens(df_ens: pd.DataFrame, scenario: str, expected_rows: int) -> None:
-    """强制校验：行数、非负、无 NaN/inf，并打印关键统计。"""
     actual_rows = len(df_ens)
     assert (
         actual_rows == expected_rows

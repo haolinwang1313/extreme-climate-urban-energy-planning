@@ -1,25 +1,10 @@
-"""
-Generate hourly climate scenarios for heatwave_2013 and coldspell_2018 with fixed 4-month windows.
-Rule:
-- Heatwave window months: {6,7,8,9}; outside window set cooling_factor=heating_factor=1.
-- Coldspell window months: {11,12,1,2}; outside window set cooling_factor=heating_factor=1.
-Inputs (relative to repo root):
-  Data/A_BaselineInputs/xinwu_nodes_energy_hourly.parquet
-  Data/B_ResilienceScenarios/heatwave_2013/load_pv_factors.parquet
-  Data/B_ResilienceScenarios/coldspell_2018/load_pv_factors.parquet
-Outputs (overwrite):
-  Data/C_HourlyClimate/scenario_load_heatwave_2013.parquet
-  Data/C_HourlyClimate/hourly_multiplier_heatwave_2013.parquet
-  Data/C_HourlyClimate/scenario_load_coldspell_2018.parquet
-  Data/C_HourlyClimate/hourly_multiplier_coldspell_2018.parquet
-"""
 
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parents[2]  # /home/.../Paper06Base
+ROOT = Path(__file__).resolve().parents[2]                         
 DATA_DIR = ROOT / "Data"
 OUT_DIR = DATA_DIR / "C_HourlyClimate"
 
@@ -28,7 +13,7 @@ def load_base():
     path = DATA_DIR / "A_BaselineInputs" / "xinwu_nodes_energy_hourly.parquet"
     df = pd.read_parquet(path)
     df["timestamp"] = pd.to_datetime(df["timestamp"])
-    # drop Feb 29 if exists
+                           
     mask_leap = (df["timestamp"].dt.month == 2) & (df["timestamp"].dt.day == 29)
     if mask_leap.any():
         df = df.loc[~mask_leap].copy()
@@ -60,7 +45,7 @@ def process_scenario(name: str, factors: pd.DataFrame, base: pd.DataFrame, mask_
     base_total = df["P_total_el_node_kW"]
     df["multiplier_total"] = np.where(base_total > 0, df["P_total_s_kW"] / base_total, 1.0)
 
-    # checks
+            
     n_nodes = df["node_id"].nunique()
     expected_rows = 8760 * n_nodes
     assert len(df) == expected_rows, f"{name}: row mismatch {len(df)} vs {expected_rows}"
@@ -68,7 +53,7 @@ def process_scenario(name: str, factors: pd.DataFrame, base: pd.DataFrame, mask_
         if not np.isfinite(df[col]).all():
             raise ValueError(f"{name}: non-finite in {col}")
 
-    # ratios
+            
     ratio_all = df["P_total_s_kW"].sum() / base_total.sum()
     ratio_in = df.loc[in_window, "P_total_s_kW"].sum() / base_total.loc[in_window].sum()
     ratio_out = df.loc[~in_window, "P_total_s_kW"].sum() / base_total.loc[~in_window].sum()
@@ -76,7 +61,7 @@ def process_scenario(name: str, factors: pd.DataFrame, base: pd.DataFrame, mask_
     peak_idx = df["P_total_s_kW"].idxmax()
     peak_row = df.loc[peak_idx, ["timestamp", "node_id", "P_total_s_kW"]]
 
-    # August baseline assertion for coldspell
+                                             
     if name.startswith("coldspell"):
         aug_mask = df["month"] == 8
         diff_aug = (df.loc[aug_mask, "P_total_s_kW"] - df.loc[aug_mask, "P_total_el_node_kW"]).abs().sum()

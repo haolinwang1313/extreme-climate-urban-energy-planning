@@ -4,12 +4,6 @@ import pandas as pd
 
 
 def compute_baseline_deficits(load_df: pd.DataFrame, cap_df: pd.DataFrame):
-    """
-    返回：
-      deficits_dict: node_id -> Series of deficits (kW, length=hours)
-      baseline_node_kWh: Series node -> kWh
-      baseline_total_kWh: float
-    """
     load_df = load_df.copy()
     load_df["timestamp"] = pd.to_datetime(load_df["timestamp"])
     cap_map = cap_df.set_index("node_id")["Cap_grid_existing_kW"]
@@ -26,14 +20,13 @@ def compute_baseline_deficits(load_df: pd.DataFrame, cap_df: pd.DataFrame):
 
 
 def build_segments_for_node(deficits: pd.Series, add_max: float, cost_per_kw: float):
-    """生成 (start, end, m, cost_per_reduction, node_id) 段。"""
     positives = deficits[deficits > 0]
     if positives.empty:
         return []
     unique_x = np.sort(positives.unique())
     segments = []
     d_prev = 0.0
-    # breakpoints为 unique_x 以及 add_max 但不超过 add_max
+                                                   
     breakpoints = [x for x in unique_x if x <= add_max] + [add_max]
     for bp in breakpoints:
         d_next = min(bp, add_max)
@@ -44,7 +37,7 @@ def build_segments_for_node(deficits: pd.Series, add_max: float, cost_per_kw: fl
         if m <= 0:
             break
         delta = d_next - d_prev
-        reduction_capacity = m * delta  # kWh (1h steps)
+        reduction_capacity = m * delta                  
         cost_per_reduction = cost_per_kw / m
         segments.append(
             {
@@ -71,7 +64,7 @@ def build_all_segments(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame
         for s in segs:
             s["node_id"] = node
         segments.extend(segs)
-    # 按 cost_per_reduction 升序
+                             
     segments.sort(key=lambda x: x["cost_per_reduction"])
     return segments
 
@@ -92,7 +85,7 @@ def allocate_to_target(segments: List[Dict], baseline_total_kWh: float, target_k
         if take < seg["reduction_capacity"] - 1e-12:
             break
 
-    # clamp to add_max
+                      
     for n in dcap:
         if dcap[n] > add_map[n]:
             dcap[n] = add_map[n]

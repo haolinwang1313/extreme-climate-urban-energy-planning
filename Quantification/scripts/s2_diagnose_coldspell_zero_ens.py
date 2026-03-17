@@ -7,14 +7,14 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 
-# 路径设置
+      
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, write_csv, write_json, get_mtime  # noqa: E402
+from src.io import read_parquet, read_csv, write_csv, write_json, get_mtime              
 
 
 def get_git_commit(repo_dir: Path) -> str:
@@ -52,21 +52,21 @@ def main() -> None:
         columns={"P_grid_existing_kW": "Cap_base_kW"}
     )
 
-    # 仅窗口内 month in {11,12,1,2}
+                               
     window_mask = df_load["month"].isin({11, 12, 1, 2})
     df_win = df_load.loc[window_mask].copy()
 
-    # 合并容量
+          
     df_win = df_win.merge(cap_df, on="node_id", how="left", validate="many_to_one")
     if df_win["Cap_base_kW"].isna().any():
         missing = df_win.loc[df_win["Cap_base_kW"].isna(), "node_id"].unique()
         raise ValueError(f"缺少容量数据: {missing[:5]}")
 
-    # P_total_s_kW 必备
+                     
     if "P_total_s_kW" not in df_win.columns:
         raise ValueError("缺少 P_total_s_kW 列")
 
-    # 计算节点峰值与裕度
+               
     agg = (
         df_win.groupby("node_id")
         .agg(
@@ -76,7 +76,7 @@ def main() -> None:
         )
         .reset_index()
     )
-    # 重新计算 Pmax_time 更简洁
+                        
     idxmax = (
         df_win.groupby("node_id")["P_total_s_kW"].idxmax()
     )
@@ -85,10 +85,10 @@ def main() -> None:
     agg["margin_kW"] = agg["Pmax_window_kW"] - agg["Cap_base_kW"]
     agg["margin_ratio"] = agg["Pmax_window_kW"] / agg["Cap_base_kW"]
 
-    # 供暖占比（若有分项）
+                
     has_heating = "P_heating_s_kW" in df_win.columns
     if has_heating:
-        # 避免除零
+              
         ratio = df_win["P_heating_s_kW"] / df_win["P_total_s_kW"].replace(0, np.nan)
         ratio = ratio.fillna(0)
         node_heat_mean = ratio.groupby(df_win["node_id"]).mean()
@@ -99,12 +99,12 @@ def main() -> None:
         agg["heating_share_mean"] = np.nan
         agg["heating_share_peak"] = np.nan
 
-    # Top-30 容量裕度排名（最接近缺供的在前，margin 最小的排前）
+                                          
     agg_sorted = agg.sort_values("margin_kW")
     top_nodes = agg_sorted.head(30).reset_index(drop=True)
     top_nodes["rank"] = top_nodes.index + 1
 
-    # 写 CSV
+           
     write_csv(
         top_nodes[
             [
@@ -122,7 +122,7 @@ def main() -> None:
         s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_capacity_margin_topnodes.csv"),
     )
 
-    # 全局摘要
+          
     margins = agg["margin_kW"]
     num_nodes_margin_gt_0 = int((margins > 0).sum())
     summary: Dict[str, Optional[float]] = {
@@ -135,7 +135,7 @@ def main() -> None:
         "p99_margin_kW": float(margins.quantile(0.99)),
     }
 
-    # 系统窗口峰值
+            
     system_agg = df_win.groupby("timestamp")["P_total_s_kW"].sum()
     system_peak_idx = system_agg.idxmax()
     system_peak_val = system_agg.max()
@@ -158,7 +158,7 @@ def main() -> None:
 
     write_json(summary, s2_output("Diagnostics_ColdspellZeroENS", "coldspell_window_summary.json"))
 
-    # 元数据
+         
     run_metadata = {
         "run_time": dt.datetime.now().isoformat(),
         "git_commit": get_git_commit(REPO_DIR),
@@ -173,7 +173,7 @@ def main() -> None:
     }
     write_json(run_metadata, s2_output("Diagnostics_ColdspellZeroENS", "run_metadata.json"))
 
-    # 终端摘要（固定 8 行）
+                  
     max_margin_idx = agg["margin_kW"].idxmax()
     max_margin_node = agg.loc[max_margin_idx, "node_id"]
     max_margin_val = agg.loc[max_margin_idx, "margin_kW"]

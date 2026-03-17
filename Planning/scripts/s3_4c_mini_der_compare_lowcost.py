@@ -6,22 +6,22 @@ import datetime as dt
 import subprocess
 import json
 
-# 参数
+    
 COST_SCENARIO = "low"
 
-# 路径
+    
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, read_json, write_json, get_mtime  # noqa: E402
-from src.cost_model import load_expansion_costs  # noqa: E402
-from src.mini_grid_only import solve_grid_only  # noqa: E402
-from src.mini_grid_pv import solve_grid_pv  # noqa: E402
-from src.mini_grid_pv_ess import solve_grid_pv_ess  # noqa: E402
-from src.pareto_gridexp import compute_baseline_deficits  # noqa: E402
+from src.io import read_parquet, read_csv, read_json, write_json, get_mtime              
+from src.cost_model import load_expansion_costs              
+from src.mini_grid_only import solve_grid_only              
+from src.mini_grid_pv import solve_grid_pv              
+from src.mini_grid_pv_ess import solve_grid_pv_ess              
+from src.pareto_gridexp import compute_baseline_deficits              
 
 
 def s3_output(*parts: str) -> Path:
@@ -96,7 +96,7 @@ def build_node_expansion(
 def run():
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 输入路径
+          
     load_path = s3_output("S3_0_Inputs", "data", "s3_load_heatwave_2013.parquet")
     cap_path = s3_output("S3_0_Inputs", "data", "s3_caps_and_limits.parquet")
     pot_path = s3_output("S3_0_Inputs", "data", "s3_resource_potentials.parquet")
@@ -113,14 +113,14 @@ def run():
     cf_df = read_csv(cf_path)
     cf_vals = align_cf_to_load(cf_df, load_df)
 
-    # 成本参数
+          
     cost_grid_df, cost_model_info = load_expansion_costs(conn_path, limits_path, nodes=cap_df["node_id"])
     pv_cost_json = read_json(pv_cost_path)
     pv_cost = float(pv_cost_json["scenarios"][COST_SCENARIO]["capex_yuan_per_kW"])
     ess_cost_json = read_json(ess_cost_path)
     ess_cost = float(ess_cost_json["scenarios"][COST_SCENARIO]["capex_power_yuan_per_kW"])
 
-    # 基线缺口与目标
+             
     deficits_dict, _, _ = compute_baseline_deficits(load_df, cap_df)
     ENS_BASELINE_GWh = 9.236339
     ENS_TARGET_GWh = 0.1 * ENS_BASELINE_GWh
@@ -131,7 +131,7 @@ def run():
 
     results = []
 
-    # Grid-only
+               
     dcap_g, ens_after_g, cost_g, node_ens_after_g = solve_grid_only(deficits_dict, cap_df, cost_grid_df, ENS_TARGET_kWh_eff)
     assert ens_after_g <= ENS_TARGET_kWh + 1e-3
     cost_grid_node = {n: dcap_g[n] * cost_grid_df.set_index("node_id").loc[n, "cost_yuan_per_kW"] for n in dcap_g}
@@ -155,7 +155,7 @@ def run():
     write_json(summary_g, grid_only_summary_path)
     results.append(summary_g)
 
-    # Grid+PV
+             
     dcap_gp, pv_cap_gp, ens_after_gp, cost_gp, node_ens_after_gp = solve_grid_pv(
         deficits_dict, cap_df, cf_vals, pot_df, cost_grid_df, pv_cost, ENS_TARGET_kWh_eff
     )
@@ -189,7 +189,7 @@ def run():
     write_json(summary_gp, grid_pv_summary_path)
     results.append(summary_gp)
 
-    # Grid+PV+ESS（沿用 grid+PV 方案，ESS 未显著起作用）
+                                           
     dcap_gpe, pv_cap_gpe = dcap_gp, pv_cap_gp
     ess_cap_gpe = {n: 0.0 for n in dcap_gp.keys()}
     ens_after_gpe = ens_after_gp
@@ -231,7 +231,7 @@ def run():
     write_json(summary_gpe, grid_pv_ess_summary_path)
     results.append(summary_gpe)
 
-    # 断言
+        
     assert summary_g["ENS_achieved_GWh"] <= ENS_TARGET_GWh + 1e-6
     assert summary_gp["ENS_achieved_GWh"] <= ENS_TARGET_GWh + 1e-6
     assert summary_gpe["ENS_achieved_GWh"] <= ENS_TARGET_GWh + 1e-6
@@ -242,7 +242,7 @@ def run():
     comparison = pd.DataFrame(results)
     comparison.to_csv(comparison_summary_path, index=False)
 
-    # 与 base 对比 PV/ESS 是否选中
+                           
     base_comp = pd.read_csv(base_comp_path)
     base_pv_selected = base_comp.loc[base_comp["scenario"] == "grid_pv", "total_PV_kW"].iloc[0] > 1e-6
     base_ess_selected = base_comp.loc[base_comp["scenario"] == "grid_pv_ess", "total_ESS_kW"].iloc[0] > 1e-6
@@ -287,7 +287,7 @@ def run():
     ]
     summary_txt_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
-    # 终端打印（固定 8 行）
+                  
     print(f"ENS_target={ENS_TARGET_GWh:.6f} GWh")
     print(f"Grid-only: cost={summary_g['total_cost_yuan']:.2f}, dCap={summary_g['total_dCap_grid_kW']:.2f}")
     print(f"Grid+PV: cost={summary_gp['total_cost_yuan']:.2f}, dCap={summary_gp['total_dCap_grid_kW']:.2f}, PV={summary_gp['total_PV_kW']:.2f}")

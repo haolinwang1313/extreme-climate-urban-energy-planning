@@ -4,21 +4,21 @@ import json
 import pandas as pd
 import numpy as np
 
-# 路径设置
+      
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BASE_DIR.parent
 OUTPUTS_DIR = REPO_DIR / "Outputs"
 if str(BASE_DIR) not in sys.path:
     sys.path.append(str(BASE_DIR))
 
-from src.io import read_parquet, read_csv, write_parquet, write_json  # noqa: E402
-from src.checks import (  # noqa: E402
+from src.io import read_parquet, read_csv, write_parquet, write_json              
+from src.checks import (              
     assert_node_consistency,
     assert_time_axis,
     assert_nonnegative,
     check_capacity,
 )
-from src.snapshot import build_inputs_snapshot, build_run_metadata  # noqa: E402
+from src.snapshot import build_inputs_snapshot, build_run_metadata              
 
 
 def s3_output(*parts: str) -> Path:
@@ -90,21 +90,21 @@ def load_potentials():
 def main():
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 读取数据
+          
     load_df, load_path = load_heatwave()
     baseline_df, baseline_path = load_baseline()
     cap_df, conn_path, limits_path = load_capacities()
     pot_df, pv_path, wind_path, ess_path = load_potentials()
 
-    # 核验节点集合
+            
     assert_node_consistency(set(load_df["node_id"]), set(cap_df["node_id"]), set(pot_df["node_id"]), expected_count=100)
 
-    # 时间轴
+         
     assert_time_axis(load_df["timestamp"], baseline_df["timestamp"])
 
-    # 数值检查
+          
     assert_nonnegative(load_df, ["P_total_s_kW"])
-    # 分项若存在也检查非负
+                
     for col in ["P_cooling_s_kW", "P_heating_s_kW", "P_other_s_kW"]:
         if col in load_df.columns:
             assert_nonnegative(load_df, [col])
@@ -112,7 +112,7 @@ def main():
     assert_nonnegative(pot_df, ["PV_potential_kW", "Wind_potential_kW", "ESS_power_max_kW", "ESS_energy_max_kWh"])
     check_capacity(cap_df)
 
-    # 写 planning-ready 表
+                        
     load_out = load_df[
         [c for c in ["timestamp", "node_id", "P_total_s_kW", "P_cooling_s_kW", "P_heating_s_kW", "P_other_s_kW"] if c in load_df.columns]
     ]
@@ -126,7 +126,7 @@ def main():
         pot_out_path,
     )
 
-    # 快速 sanity 打印并写文本
+                      
     summary_lines = []
     node_peak = (
         load_df.groupby("node_id")
@@ -152,7 +152,7 @@ def main():
     summary_path = s3_output("S3_0_Inputs", "summary_s3_0.txt")
     summary_path.write_text("\n".join(summary_lines), encoding="utf-8")
 
-    # inputs snapshot
+                     
     cost_files = [
         REPO_DIR / "Data" / "A_BaselineInputs" / "resilience_cost_settings.json",
         REPO_DIR / "Data" / "A_BaselineInputs" / "pv_price_scenarios.json",

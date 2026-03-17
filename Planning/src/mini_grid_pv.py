@@ -118,7 +118,7 @@ def solve_grid_pv(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame, cf_
         if take < seg["reduction_capacity"] - 1e-9:
             break
 
-    # clamp
+           
     for n in dcap:
         if dcap[n] > add_map[n]:
             dcap[n] = add_map[n]
@@ -126,7 +126,7 @@ def solve_grid_pv(deficits_dict: Dict[str, pd.Series], cap_df: pd.DataFrame, cf_
         if pv_cap[n] > pv_pot_map.get(n, 0.0):
             pv_cap[n] = pv_pot_map[n]
 
-    # 计算剩余 ENS
+              
     node_ens_after = {}
     for n, deficits in deficits_dict.items():
         cf = cf_series

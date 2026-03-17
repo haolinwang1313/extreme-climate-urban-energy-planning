@@ -4,9 +4,6 @@ from typing import Tuple
 
 
 def summarize_after(ens_after_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """
-    与 baseline 摘要一致：scenario_summary + top_nodes + top_hours
-    """
     ENS_total_kWh = ens_after_df["ENS_kW_after"].sum()
     ENS_total_GWh = ENS_total_kWh / 1e6
 
@@ -51,9 +48,6 @@ def summarize_after(ens_after_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFr
 
 
 def build_node_expansion(ens_after_df: pd.DataFrame, cap_df: pd.DataFrame, baseline_node_ens: pd.Series = None) -> pd.DataFrame:
-    """
-    baseline_node_ens: Series indexed by node_id, values=ENS_kWh baseline；若提供则写 ENS_GWh_baseline
-    """
     node_group = ens_after_df.groupby("node_id").agg(
         Cap_grid_existing_kW=("Cap_grid_existing_kW", "first"),
         dCap_opt_kW=("dCap_opt_kW", "first"),
