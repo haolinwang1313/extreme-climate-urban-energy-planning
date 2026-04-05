@@ -105,9 +105,11 @@ If this repository is useful for your research, please cite the paper:
 
 ```bibtex
 @article{ENSXinWu,
+  author={Wang, Haolin and Wu, Zhi and Gu, Wei and Liu, Pengxiang and Sun, Qirun and Wang, Wei},
   title={Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events},
   journal={Energy and Buildings},
   year={2026},
+  pages={117436},
   doi={10.1016/j.enbuild.2026.117436},
   url={https://doi.org/10.1016/j.enbuild.2026.117436}
 }
