@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the associated paper."
+title: "Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Haolin
+  - family-names: Wu
+    given-names: Zhi
+  - family-names: Gu
+    given-names: Wei
+  - family-names: Liu
+    given-names: Pengxiang
+  - family-names: Sun
+    given-names: Qirun
+  - family-names: Wang
+    given-names: Wei
+repository-code: "https://github.com/haolinwang1313/extreme-climate-urban-energy-planning"
+preferred-citation:
+  type: article
+  title: "Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events"
+  authors:
+    - family-names: Wang
+      given-names: Haolin
+    - family-names: Wu
+      given-names: Zhi
+    - family-names: Gu
+      given-names: Wei
+    - family-names: Liu
+      given-names: Pengxiang
+    - family-names: Sun
+      given-names: Qirun
+    - family-names: Wang
+      given-names: Wei
+  journal: "Energy and Buildings"
+  year: 2026
+  month: 6
+  volume: 360
+  pages: "117436"
+  doi: "10.1016/j.enbuild.2026.117436"
+  url: "https://doi.org/10.1016/j.enbuild.2026.117436"

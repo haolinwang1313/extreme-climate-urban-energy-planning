@@ -1,10 +1,14 @@
 # Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events
 
-> Initial open-source release accompanying the online publication of our paper in *Energy and Buildings*.
+[![Journal](https://img.shields.io/badge/Journal-Energy%20and%20Buildings-2f855a.svg)](https://doi.org/10.1016/j.enbuild.2026.117436)
+[![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.enbuild.2026.117436-2b6cb0.svg)](https://doi.org/10.1016/j.enbuild.2026.117436)
+[![Python](https://img.shields.io/badge/Python-3-805ad5.svg)](https://www.python.org/)
 
-This repository contains the code and processed inputs used to assess climate-driven energy demand stress, quantify energy-not-served (ENS), and explore resilience-oriented planning strategies for the Xinwu District case study under extreme heat and cold events.
+This repository accompanies the paper **"Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events"** (*Energy and Buildings*, 2026). It contains the code and processed inputs used to assess climate-driven energy demand stress, quantify energy-not-served (ENS), and explore resilience-oriented planning strategies for the Xinwu District case study under extreme heat and cold events.
 
-Paper link: https://doi.org/10.1016/j.enbuild.2026.117436
+## Publication
+
+H. Wang, Z. Wu, W. Gu, P. Liu, Q. Sun, and W. Wang, "Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events," *Energy and Buildings*, vol. 360, Art. no. 117436, 2026. [https://doi.org/10.1016/j.enbuild.2026.117436](https://doi.org/10.1016/j.enbuild.2026.117436)
 
 ## Overview
 
@@ -35,6 +39,7 @@ The current release is centered on reproducibility of the study workflow and res
 |-- Robustness/                    # Candidate event robustness analysis
 |-- Outputs/                       # Local generated results (gitignored)
 |-- Visualization/                 # Local figure scripts/notebooks and derived figures (gitignored)
+|-- CITATION.cff                 # Citation metadata
 `-- README.md
 ```
 
@@ -101,16 +106,17 @@ Additional notebook or plotting dependencies may be needed if you also run the v
 
 ## Citation
 
-If this repository is useful for your research, please cite the paper:
+If this repository is useful in your research, please cite the paper:
 
 ```bibtex
-@article{ENSXinWu,
-  author={Wang, Haolin and Wu, Zhi and Gu, Wei and Liu, Pengxiang and Sun, Qirun and Wang, Wei},
-  title={Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events},
-  journal={Energy and Buildings},
-  year={2026},
-  pages={117436},
-  doi={10.1016/j.enbuild.2026.117436},
-  url={https://doi.org/10.1016/j.enbuild.2026.117436}
+@article{wang2026climate,
+  title   = {Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events},
+  author  = {Wang, Haolin and Wu, Zhi and Gu, Wei and Liu, Pengxiang and Sun, Qirun and Wang, Wei},
+  journal = {Energy and Buildings},
+  volume  = {360},
+  pages   = {117436},
+  year    = {2026},
+  doi     = {10.1016/j.enbuild.2026.117436},
+  url     = {https://doi.org/10.1016/j.enbuild.2026.117436}
 }
 ```
