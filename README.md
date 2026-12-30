@@ -125,4 +125,4 @@ If this repository is useful in your research, please cite the paper:
 
 ## License
 
-The code, parameter and scenario files and results are licensed under the [MIT License](LICENSE). The spatial data (the 250 m grid and the planning nodes) are available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors. [Data sources and licenses](Data/DATA_SOURCES.md) lists the source and license of each file.
+The code, parameter and scenario files and results are licensed under the [MIT License](LICENSE). The spatial data (the 250 m grid and the planning-node tables) are available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors. [Data sources and licenses](Data/DATA_SOURCES.md) lists the source and license of each file.
