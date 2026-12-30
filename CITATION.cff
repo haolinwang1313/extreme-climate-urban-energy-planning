@@ -15,6 +15,7 @@ authors:
     given-names: Qirun
   - family-names: Wang
     given-names: Wei
+license: MIT
 repository-code: "https://github.com/haolinwang1313/extreme-climate-urban-energy-planning"
 preferred-citation:
   type: article

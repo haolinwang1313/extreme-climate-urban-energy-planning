@@ -2,6 +2,7 @@
 
 [![Journal](https://img.shields.io/badge/Journal-Energy%20and%20Buildings-2f855a.svg)](https://doi.org/10.1016/j.enbuild.2026.117436)
 [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.enbuild.2026.117436-2b6cb0.svg)](https://doi.org/10.1016/j.enbuild.2026.117436)
+[![License](https://img.shields.io/badge/License-MIT-dd6b20.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3-805ad5.svg)](https://www.python.org/)
 
 This repository accompanies the paper **"Towards climate-resilient cities: assessing and planning urban energy demand under extreme climate events"** (*Energy and Buildings*, 2026). It contains the code and processed inputs used to assess climate-driven energy demand stress, quantify energy-not-served (ENS), and explore resilience-oriented planning strategies for the Xinwu District case study under extreme heat and cold events.
@@ -40,6 +41,7 @@ The current release is centered on reproducibility of the study workflow and res
 |-- Outputs/                       # Local generated results (gitignored)
 |-- Visualization/                 # Local figure scripts/notebooks and derived figures (gitignored)
 |-- CITATION.cff                 # Citation metadata
+|-- LICENSE                      # MIT License
 `-- README.md
 ```
 
@@ -120,3 +122,7 @@ If this repository is useful in your research, please cite the paper:
   url     = {https://doi.org/10.1016/j.enbuild.2026.117436}
 }
 ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
